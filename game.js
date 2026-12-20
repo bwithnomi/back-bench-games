@@ -583,7 +583,8 @@ function renderHome() {
 }
 
 function muteHtml() {
-  return `<button class="text mute" data-a="mute" aria-pressed="${Sound.muted}">${Sound.muted ? "Sound off" : "Sound on"}</button>`;
+  const label = { desi: "Desi", classic: "Classic", off: "Off" }[Sound.mode];
+  return `<button class="text mute" data-a="mute" title="Change sound: Desi, Classic or Off">Sound: ${label}</button>`;
 }
 
 function renderLobby() {
@@ -818,7 +819,7 @@ $app.addEventListener("click", (e) => {
     case "copy": return copyText(b.dataset.link, b);
     case "call": return act({ type: "call", choice: v });
     case "pick": Sound.play("throw"); return act({ type: "pick", n: parseInt(v, 10) });
-    case "mute": Sound.toggle(); return render();
+    case "mute": Sound.cycle(); return render();
     case "choose": return act({ type: "choose", bat: v === "bat" });
     case "rematch": return act({ type: "rematch" });
   }
