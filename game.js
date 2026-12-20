@@ -898,7 +898,7 @@ function renderHome() {
   const R = G.rules;
   $app.innerHTML = `
     ${doodlesHtml()}
-    <p class="dateline pencil">${todayLine()}</p>
+    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 1</a><span>${todayLine()}</span></p>
     <h1>Hand Cricket</h1>
     ${demoHtml()}
     <p class="lede">Both throw 1 to 6 at once. Different numbers, the batter scores. Same number, out!</p>
@@ -945,7 +945,7 @@ function renderHome() {
     <p class="pencil">Press 1 to 6 on your keyboard to throw. Teacher coming? Tap Teacher! in a match, then the page number to come back.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>. <a class="contents" href="./">All games</a></p>
+    <p class="other-game">Also on the back bench: <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>. <a class="contents" href="./">Contents</a></p>
     ${installHtml()}`;
 }
 

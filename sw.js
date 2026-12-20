@@ -1,6 +1,6 @@
 // Saves the game on the phone so it opens offline (playing the computer works without internet).
 // Game files: fetched fresh when online, saved copy when offline. Voice clips and fonts: saved copy first.
-const CACHE = "back-bench-v2";
+const CACHE = "back-bench-v3";
 const SHELL = ["./", "index.html", "home.css", "cricket.html", "style.css", "game.js", "sound.js", "relay.js", "favicon.svg",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "dots.html", "dots.js", "dots.css", "zero.html", "zero.js", "zero.css"];
 

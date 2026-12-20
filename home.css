@@ -18,6 +18,7 @@
 .leader { flex: 1; border-bottom: 2.5px dotted var(--pencil); transform: translateY(-6px); min-width: 16px; }
 .toc-page { font-weight: 700; font-size: 24px; color: var(--red); }
 .toc-desc { display: block; font-size: 18px; }
+.toc-live { display: inline-block; font-size: 17px; font-weight: 700; color: var(--ink); background: var(--hi); padding: 0 4px; }
 .foot { margin-top: calc(var(--l) * 2); }
 @media (max-width: 520px) {
   .toc a { grid-template-columns: 58px 1fr; column-gap: 12px; }

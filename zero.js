@@ -569,7 +569,7 @@ function renderHome() {
   const invite = urlRoom && !G.error ? urlRoom : "";
   const code = G.lastCode || urlRoom;
   $app.innerHTML = `
-    <p class="dateline pencil">${todayLine()}</p>
+    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 3</a><span>${todayLine()}</span></p>
     <h1>Zero Kaata</h1>
     <div class="zero-demo" aria-hidden="true">${demoSVG()}</div>
     <p class="lede">Noughts and crosses, back-bench style. Get three in a row and cut it with a line.</p>
@@ -609,7 +609,7 @@ function renderHome() {
     <p class="pencil">Whoever didn't start goes first next game.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>. <a class="contents" href="./">All games</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>. <a class="contents" href="./">Contents</a></p>`;
 }
 
 function renderLobby() {

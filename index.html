@@ -7,12 +7,8 @@
 <meta name="description" content="The games we played on the back bench: Hand Cricket, Dots and Boxes and Zero Kaata. Free. Play a friend online, pass the phone, or play the computer.">
 <meta name="theme-color" content="#2c4a7c">
 <script>
-  // Old Hand Cricket links (and matches in progress) lived at this address: send them on.
-  (function () {
-    var q = location.search, inGame = false;
-    try { inGame = !!sessionStorage.getItem("hc-game"); } catch (e) {}
-    if (/[?&]room=/.test(q) || inGame) location.replace("cricket.html" + q);
-  })();
+  // Old Hand Cricket invite links lived at this address: send them on.
+  if (/[?&]room=/.test(location.search)) location.replace("cricket.html" + location.search);
 </script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -55,6 +51,17 @@
   (function () {
     var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
     document.getElementById("date").textContent = "Date: " + p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2);
+    // A match left open in a game: say so on its entry, so tapping it clearly takes you back.
+    [["cricket.html", "hc-game"], ["dots.html", "dots-game"], ["zero.html", "zero-game"]].forEach(function (g) {
+      var on = false;
+      try { on = !!sessionStorage.getItem(g[1]); } catch (e) {}
+      var a = document.querySelector('.toc a[href="' + g[0] + '"]');
+      if (!on || !a) return;
+      var n = document.createElement("span");
+      n.className = "toc-live";
+      n.textContent = "Game still open. Tap to go back to it.";
+      a.querySelector(".toc-text").appendChild(n);
+    });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
       addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   })();

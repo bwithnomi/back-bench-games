@@ -619,7 +619,7 @@ function renderHome() {
   const invite = urlRoom && !G.error ? urlRoom : "";
   const code = G.lastCode || urlRoom;
   $app.innerHTML = `
-    <p class="dateline pencil">${todayLine()}</p>
+    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 2</a><span>${todayLine()}</span></p>
     <h1 class="dots-title">Dots and Boxes</h1>
     <div class="dots-demo" aria-hidden="true">${demoSVG()}<span class="demo-pen"></span></div>
     <p class="lede">Take turns joining two dots. Close a box, write your initial in it, and go again. Most boxes wins.</p>
@@ -660,7 +660,7 @@ function renderHome() {
     <p class="pencil">Tip: don't draw the third side of a box. Your friend will close it.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="zero.html">Zero Kaata</a>. <a class="contents" href="./">All games</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="zero.html">Zero Kaata</a>. <a class="contents" href="./">Contents</a></p>`;
 }
 
 function renderLobby() {
