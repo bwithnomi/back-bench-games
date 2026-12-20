@@ -409,6 +409,14 @@ function guestFail(type) {
     return;
   }
   if (G.state) { G.oppLeft = true; scheduleReconnect(); return; } // mid-game: keep trying
+  // The free matchmaking server sometimes refuses for a moment: retry quietly before giving up.
+  if (type !== "peer-unavailable" && type !== "closed" && G.tries < 3) {
+    G.tries++;
+    const tok = G.token;
+    clearTimeout(G.rcTimer);
+    G.rcTimer = setTimeout(() => { if (tok === G.token) connectGuest(); }, 1500 * G.tries);
+    return;
+  }
   const code = G.code;
   const msg =
     type === "peer-unavailable" ? `Room ${code} not found. Check the code. Your friend must keep their page open.` :
