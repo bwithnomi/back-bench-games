@@ -120,12 +120,19 @@ const G = {
 
 const $app = document.getElementById("app");
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Storage can be blocked (private modes, embedded pages): never let that break the game.
 const store = {
-  get(k, area = sessionStorage) { try { return JSON.parse(area.getItem(k)); } catch { return null; } },
-  set(k, v, area = sessionStorage) { try { area.setItem(k, JSON.stringify(v)); } catch {} },
-  del(k, area = sessionStorage) { try { area.removeItem(k); } catch {} },
+  get(k, area = "sessionStorage") { try { return JSON.parse(window[area].getItem(k)); } catch { return null; } },
+  set(k, v, area = "sessionStorage") { try { window[area].setItem(k, JSON.stringify(v)); } catch {} },
+  del(k, area = "sessionStorage") { try { window[area].removeItem(k); } catch {} },
 };
 const savedName = () => { try { return localStorage.getItem("hc-name") || ""; } catch { return ""; } };
+// A stable id for this browser, so the host can tell a returning friend from a stranger.
+const CID = (() => {
+  let id = store.get("hc-cid", "localStorage");
+  if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set("hc-cid", id, "localStorage"); }
+  return String(id);
+})();
 const urlRoom = parseCode(new URLSearchParams(location.search).get("room") || "");
 
 function parseCode(v) {
@@ -145,7 +152,7 @@ function wicketsChoice() { return G.wickets; }
 
 // Remember the match in this tab, so a refresh doesn't end it.
 function save() {
-  if (G.mode === "cpu" || G.mode === "host") store.set("hc-game", { mode: G.mode, code: G.code, state: G.state, name: G.name, wickets: G.wickets });
+  if (G.mode === "cpu" || G.mode === "host") store.set("hc-game", { mode: G.mode, code: G.code, state: G.state, name: G.name, wickets: G.wickets, guestCid: G.guestCid });
   else if (G.mode === "guest") store.set("hc-game", { mode: "guest", code: G.code, name: G.name });
 }
 
@@ -237,7 +244,7 @@ function startHost({ code, state, resuming }) {
   if (noPeerLib()) return;
   cleanupPeer();
   newToken();
-  G.mode = "host"; G.me = 0; G.error = ""; G.seenSeq = -1;
+  G.mode = "host"; G.me = 0; G.error = ""; G.seenSeq = -1; G.guestCid = "";
   G.code = code || genCode();
   G.name = state ? state.names[0] : myName();
   G.state = state || null;
@@ -293,10 +300,15 @@ function onHostConnection(conn, tok) {
     if (tok !== G.token || !d || typeof d !== "object") return;
     if (d.type === "hello") {
       const cur = G.conn;
-      const curAlive = cur && cur !== conn && cur.open && Date.now() - G.lastSeen < 12000;
+      const cid = String(d.cid || "");
+      const same = cid && cid === G.guestCid; // same friend back (refresh or new tab)
+      const curAlive = !same && cur && cur !== conn && cur.open && Date.now() - G.lastSeen < 12000;
       if (curAlive) { try { conn.send({ type: "full" }); } catch {} setTimeout(() => { try { conn.close(); } catch {} }, 800); return; }
-      if (cur && cur !== conn) { try { cur.close(); } catch {} }
-      G.conn = conn; G.lastSeen = Date.now(); G.lastAck = 0;
+      if (cur && cur !== conn) {
+        try { cur.send({ type: "replaced" }); } catch {}
+        setTimeout(() => { try { cur.close(); } catch {} }, 800);
+      }
+      G.conn = conn; G.lastSeen = Date.now(); G.lastAck = 0; G.guestCid = cid;
       const guest = String(d.name || "Friend").slice(0, 16) || "Friend";
       if (!G.state) G.state = newState([G.name, guest], wicketsChoice(), 1); // friend calls the toss
       else G.state.names[1] = guest;
@@ -342,7 +354,8 @@ function connectGuest() {
   const tok = G.token, code = G.code;
   try { G.peer && G.peer.destroy(); } catch {}
   G.conn = null;
-  const peer = new Peer();
+  // Pick our own id: asking the free server for one is the step that fails when it's busy.
+  const peer = new Peer(PEER_PREFIX + "g-" + Math.random().toString(36).slice(2, 12));
   G.peer = peer;
   const alive = () => tok === G.token && G.peer === peer;
   clearTimeout(G.joinTimer);
@@ -358,7 +371,7 @@ function connectGuest() {
       clearTimeout(G.joinTimer);
       G.actId = 0; G.waitId = 0; G.pending = null; G.tries = 0; G.reconnecting = false;
       G.lastSeen = Date.now();
-      conn.send({ type: "hello", name: G.name });
+      conn.send({ type: "hello", name: G.name, cid: CID });
     });
     conn.on("data", (d) => { if (alive() && G.conn === conn) onGuestData(d); });
     conn.on("close", () => { if (alive() && G.conn === conn) guestLost(); });
@@ -371,6 +384,7 @@ function onGuestData(d) {
   G.lastSeen = Date.now();
   if (d.type === "ping") { send({ type: "pong" }); return; }
   if (d.type === "full") { guestFail("full"); return; }
+  if (d.type === "replaced") { goHome("This match is now open in another tab or window."); return; }
   if (d.type !== "state") return;
   const s = cleanState(d.s);
   if (!s) return;
@@ -565,7 +579,11 @@ function renderHome() {
       <li>Otherwise the batter scores what they threw. A thumb 👍 is 6.</li>
       <li>When the batter runs out of wickets, swap. Beat their score to win.</li>
     </ol>
-    <p class="pencil">Tip: press 1 to 6 on your keyboard to throw.</p>`;
+    <p class="pencil">Tip: press 1 to 6 on your keyboard to throw. ${muteHtml()}</p>`;
+}
+
+function muteHtml() {
+  return `<button class="text mute" data-a="mute" aria-pressed="${Sound.muted}">${Sound.muted ? "Sound off" : "Sound on"}</button>`;
 }
 
 function renderLobby() {
@@ -659,6 +677,7 @@ function renderGame() {
   const throwing = s.phase === "toss-throw" || s.phase === "play";
   const fresh = s.seq !== G.seenSeq;
   G.seenSeq = s.seq;
+  playSounds(s);
 
   // Throw area: fists while waiting, numbers once both have thrown.
   const L = s.last;
@@ -736,6 +755,7 @@ function renderGame() {
     <div class="gamehead">
       <h1 class="small">Hand Cricket</h1>
       <span class="pencil">${G.mode === "cpu" ? "vs computer" : `room ${esc(G.code)}`}, ${plural(s.wickets, "wicket")}</span>
+      ${muteHtml()}
       <button class="text" data-a="leave">Leave</button>
     </div>
     ${G.confirmLeave ? `<div class="confirm" role="alertdialog" aria-label="Leave this match?"><p>Leave this match? ${G.mode === "cpu" ? "The score will be lost." : "Your friend's game ends too."}</p>
@@ -747,6 +767,35 @@ function renderGame() {
     <p class="prompt">${prompt}</p>
     ${controls}
     ${sheetHtml(s)}`;
+}
+
+// ---------------- Sounds ----------------
+
+// Play a sound when something new happens (not on the first draw, a refresh or a reconnect).
+function playSounds(s) {
+  const L = s.last, me = G.me, opp = 1 - me;
+  const key = `${G.token}|${s.phase}|${s.innings}|${s.balls[0]}|${s.balls[1]}|${s.call}|${s.tossWinner}|${s.batting}|${s.caller}`;
+  const oppPicked = !!s.picks[opp];
+  const first = G.soundKey == null || G.soundKey.split("|")[0] !== String(G.token);
+  const changed = key !== G.soundKey;
+  const oppNow = oppPicked && !G.soundOpp;
+  G.soundKey = key; G.soundOpp = oppPicked;
+  if (first) return;
+  if (!changed) { if (oppNow) Sound.play("click"); return; }
+  if (s.phase === "over" && L && L.kind === "ball") {
+    if (L.out) Sound.play("out"); else Sound.play("runs", L.runs);
+    Sound.play(s.winner === -1 ? "tie" : s.winner === me ? "win" : "lose");
+    return;
+  }
+  if (L && L.kind === "ball") {
+    if (L.out) Sound.play("out");
+    else if (L.runs >= 4) Sound.play("boundary", L.runs === 6);
+    else Sound.play("runs", L.runs);
+    if (L.end === "innings") Sound.play("innings");
+    return;
+  }
+  if (L && L.kind === "toss" && s.phase === "toss-choice") { Sound.play("toss"); return; }
+  Sound.play("click");
 }
 
 // ---------------- Events ----------------
@@ -768,7 +817,8 @@ $app.addEventListener("click", (e) => {
     case "share": return shareInvite(b);
     case "copy": return copyText(b.dataset.link, b);
     case "call": return act({ type: "call", choice: v });
-    case "pick": return act({ type: "pick", n: parseInt(v, 10) });
+    case "pick": Sound.play("throw"); return act({ type: "pick", n: parseInt(v, 10) });
+    case "mute": Sound.toggle(); return render();
     case "choose": return act({ type: "choose", bat: v === "bat" });
     case "rematch": return act({ type: "rematch" });
   }
@@ -807,7 +857,9 @@ function boot() {
   if (saved && saved.mode === "host" && saved.code) {
     if (typeof Peer === "undefined") return render();
     G.wickets = saved.wickets || G.wickets; G.name = saved.name || "";
-    return startHost({ code: saved.code, state: saved.state && saved.state.phase ? saved.state : null, resuming: true });
+    const r = startHost({ code: saved.code, state: saved.state && saved.state.phase ? saved.state : null, resuming: true });
+    G.guestCid = saved.guestCid || ""; save();
+    return r;
   }
   if (saved && saved.mode === "guest" && saved.code) { G.resumeName = saved.name || ""; return joinRoom(saved.code); }
   render();

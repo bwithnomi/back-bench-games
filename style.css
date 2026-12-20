@@ -110,7 +110,8 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 
 /* ---------- game ---------- */
 .gamehead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.gamehead .text { margin-left: auto; }
+.gamehead .mute { margin-left: auto; }
+.mute { font-size: inherit; }
 
 .board { margin-top: var(--l); }
 .team { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; }
