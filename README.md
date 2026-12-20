@@ -22,3 +22,15 @@ Then open http://localhost:5173.
 ## Deploy
 
 Import this repository on [Vercel](https://vercel.com/new) and deploy with the default settings. There's nothing to configure.
+
+## Features
+
+- Hand-drawn finger throws, with an "Ek, do, teen!" countdown before every reveal.
+- House rules: overs limit, a fist that counts as 0, and no same number three times in a row.
+- Milestone stamps and shouts: Anda (duck), Fifty, Century, Hat-trick, Last ball.
+- Teases ("Chal oye!", "Bach gaya!"...) you can send to your friend, and a computer that answers back.
+- An Easy or Sneaky computer; Sneaky learns the numbers you like to throw.
+- Your record and head-to-head tallies, kept in your browser.
+- A shareable scorecard picture, drawn as a torn exercise-book page.
+- A "Teacher!" button that hides the game behind a maths page (tap the page number to come back).
+

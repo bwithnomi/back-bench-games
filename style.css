@@ -4,8 +4,8 @@
   --paper: #f2f5f9;     /* cool ruled paper */
   --rule: #bfd0e8;      /* blue feint rules */
   --margin: #d65a5a;    /* red margin line */
-  --ink: #1d3b8f;       /* ballpoint blue */
-  --pencil: #5d6573;    /* graphite, secondary text */
+  --ink: #16307e;       /* ballpoint blue, pressed hard */
+  --pencil: #474f5c;    /* graphite, secondary text */
   --red: #c0282d;       /* red pen: wickets, underlines */
   --hi: #ffe14d;        /* highlighter: boundaries, who's batting */
   --l: 32px;            /* one ruled line */
@@ -19,9 +19,11 @@ body {
   color: var(--ink);
   font: 400 20px/var(--l) "Kalam", "Segoe Print", "Bradley Hand", cursive;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-stroke: .35px currentColor; /* a heavier ballpoint line, same handwriting */
 }
 
-main {
+main, #teacher .page {
+  position: relative;
   max-width: 680px;
   min-height: 100vh;
   margin: 0 auto;
@@ -34,7 +36,7 @@ main {
 }
 @media (max-width: 520px) {
   :root { --m: 36px; }
-  main { padding: var(--l) 16px calc(var(--l) * 3) calc(var(--m) + 14px); }
+  main, #teacher .page { padding: var(--l) 16px calc(var(--l) * 3) calc(var(--m) + 14px); }
 }
 
 /* ---------- type ---------- */
@@ -66,8 +68,13 @@ input[type="text"] {
   background: transparent; border: 0; border-bottom: 2px dotted var(--pencil); border-radius: 0;
   width: 100%; min-width: 0;
 }
-input[type="text"]::placeholder { color: #9aa3b2; }
+input[type="text"]::placeholder { color: #7d8696; }
 input[type="text"]:focus { outline: none; border-bottom: 2px solid var(--ink); }
+/* Your name: the first thing to fill in, like the top of an exam paper. */
+.line.name-line label { font-weight: 700; font-size: 26px; }
+.line.name-line input { font-size: 26px; font-weight: 700; border-bottom: 3px solid var(--ink); }
+.line.name-line input:placeholder-shown { background: linear-gradient(transparent 30%, rgba(255, 225, 77, .55) 30% 92%, transparent 92%); }
+.line.name-line input:focus { border-bottom-width: 3px; }
 #code { width: 7ch; flex: none; text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
 
 .circle-pick { border: 0; padding: 0; margin-top: var(--l); }
@@ -110,7 +117,13 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 
 /* ---------- game ---------- */
 .gamehead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.gamehead .mute { margin-left: auto; }
+.gamehead .tools { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.gamehead .leave {
+  height: 36px; padding: 0 14px; font-weight: 700; font-size: 19px;
+  color: var(--red); background: var(--paper); border: 2px solid var(--red);
+  border-radius: 7px 12px 8px 13px / 11px 7px 12px 8px;
+}
+.gamehead .leave:hover { background: rgba(192, 40, 45, .1); }
 .mute { font-size: inherit; }
 
 .board { margin-top: var(--l); }
@@ -126,37 +139,83 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   text-align: center; margin-top: var(--l); height: calc(var(--l) * 4);
 }
-.throw .mark { display: inline-block; height: calc(var(--l) * 3); line-height: calc(var(--l) * 3); font-weight: 700; font-size: 96px; }
-.throw .mark.fist { font-size: 64px; }
-.throw .mark sup { font-size: 30px; vertical-align: top; line-height: 1; margin-left: 2px; }
+.arena { position: relative; }
+.throw { position: relative; }
+.throw .mark { position: relative; display: inline-block; height: calc(var(--l) * 3); }
+.hand { display: block; height: 100%; width: auto; overflow: visible; }
+.hand g { fill: var(--paper); stroke: currentColor; stroke-width: 3.4; stroke-linejoin: round; filter: url(#wob); }
+.throw.them .hand { transform: scaleX(-1); }
+.throw .num { position: absolute; right: -24px; bottom: -4px; font-weight: 700; font-size: 38px; line-height: 1; }
 .throw .who { color: var(--pencil); font-size: 17px; line-height: var(--l); }
 .arena .vs { color: var(--pencil); }
 .arena.shake .fist { animation: shake .36s ease-in-out infinite; }
+.arena.count .mark { animation: beat .27s ease-out; }
 .arena.reveal .mark { animation: slam .32s cubic-bezier(.2, 1.6, .4, 1); }
 .arena.out .mark { color: var(--red); }
 @keyframes shake { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px) rotate(-10deg); } }
-@keyframes slam { from { transform: scale(1.7) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes beat { 0% { transform: translateY(0); } 40% { transform: translateY(-26px); } 100% { transform: translateY(0); } }
+@keyframes slam { from { transform: scale(1.5) rotate(-10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* milestone stamp, in red pen */
+.stamp {
+  position: absolute; left: 50%; top: -10px; z-index: 2;
+  transform: translateX(-50%) rotate(-9deg);
+  padding: 2px 16px; text-align: center; white-space: nowrap;
+  color: var(--red); font-weight: 700; font-size: 32px; line-height: 40px;
+  border: 3px solid var(--red); border-radius: 46% 54% 42% 58% / 58% 46% 54% 42%;
+  background: rgba(242, 245, 249, .88);
+}
+.stamp small { display: block; font-size: 15px; line-height: 18px; font-weight: 400; }
+.stamp.in { animation: stamp .4s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes stamp { from { transform: translateX(-50%) rotate(-24deg) scale(2.2); opacity: 0; } to { transform: translateX(-50%) rotate(-9deg); opacity: 1; } }
+
+/* speech bubble for teases */
+.bubble {
+  position: absolute; left: 50%; top: -30px; z-index: 3; transform: translateX(-50%);
+  padding: 0 12px; white-space: nowrap;
+  font-weight: 700; font-size: 20px; line-height: 34px; color: var(--ink);
+  background: var(--paper); border: 2px solid var(--ink);
+  border-radius: 18px 20px 18px 5px / 16px 18px 18px 6px;
+  animation: pop .22s ease-out;
+}
+@keyframes pop { from { transform: translateX(-50%) scale(.4); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+.teases { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 14px; margin-top: var(--l); }
+.tease { background: none; border: 0; padding: 0 2px; font-size: 19px; color: var(--ink); text-decoration: underline dotted var(--pencil); text-underline-offset: 5px; }
+.tease:hover { background: linear-gradient(transparent 40%, var(--hi) 40% 90%, transparent 90%); }
 
 .call { font-weight: 700; font-size: 28px; line-height: calc(var(--l) * 1.5); min-height: calc(var(--l) * 1.5); text-align: center; }
 .call.out { color: var(--red); }
+.call.counting .cnt { font-size: 40px; letter-spacing: .04em; }
 .call.boundary span { background: linear-gradient(transparent 45%, var(--hi) 45% 92%, transparent 92%); padding: 0 6px; }
 .prompt { text-align: center; color: var(--pencil); }
 
-.picks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 460px; margin: 12px auto 0; }
+.picks { display: grid; grid-template-columns: repeat(var(--n, 6), 1fr); gap: 8px; max-width: 540px; margin: 12px auto 0; }
 .finger {
-  position: relative; aspect-ratio: 1; padding: 0;
-  font-weight: 700; font-size: 30px; color: var(--ink); background: transparent;
-  border: 2px solid var(--ink); border-radius: 52% 46% 55% 47% / 50% 56% 44% 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 92px; padding: 6px 0 2px;
+  font-weight: 700; font-size: 22px; line-height: 26px; color: var(--ink); background: transparent;
+  border: 2px solid var(--ink); border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px;
 }
-.finger:nth-child(even) { border-radius: 46% 54% 47% 53% / 55% 45% 52% 48%; }
+.finger:nth-child(even) { border-radius: 18px 12px 20px 14px / 12px 20px 14px 18px; }
+.finger .hand { height: 50px; }
 .finger:hover:not(:disabled) { background: var(--hi); }
-.finger small { position: absolute; top: -10px; right: -6px; font-size: 18px; }
+.finger:hover:not(:disabled) .hand g { fill: var(--hi); }
+.finger.banned span { text-decoration: line-through var(--red) 2px; }
+.rule-note { text-align: center; font-size: 17px; }
+@media (max-width: 520px) {
+  .picks { gap: 5px; }
+  .finger { height: 74px; border-radius: 10px 13px 9px 14px / 13px 9px 14px 10px; }
+  .finger .hand { height: 38px; }
+  .throw .num { right: -16px; font-size: 32px; }
+}
 .choices { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .choices .ink, .choices .pen { margin: 8px; min-width: 120px; }
 .result { text-align: center; margin-top: 8px; }
 .result h2 { font-size: 40px; line-height: calc(var(--l) * 2); margin: 0; text-decoration: none; }
 .result h2.win { color: var(--ink); }
 .result h2.lose { color: var(--red); }
+.result .best { color: var(--red); font-weight: 700; }
+.trophy svg { width: 46px; height: 74px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; filter: url(#wob); }
 .notice { text-align: center; color: var(--red); }
 .notice .text { color: var(--red); font-size: inherit; }
 .confirm { text-align: center; background: rgba(255, 225, 77, .35); }
@@ -164,6 +223,37 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 .invited { color: var(--ink); margin-top: var(--l); }
 .invited strong { color: var(--red); letter-spacing: .08em; }
 .row { display: flex; flex-wrap: wrap; }
+
+/* ---------- home extras ---------- */
+.dateline { text-align: right; font-size: 18px; margin-bottom: calc(var(--l) * -1); }
+.tick { display: flex; align-items: baseline; gap: 12px; cursor: pointer; max-width: 58ch; }
+.circle-pick + .circle-pick { margin-top: 0; }
+.circle-pick::after { content: ""; display: block; clear: both; }
+.tick input { position: absolute; opacity: 0; pointer-events: none; }
+.tick .box {
+  flex: none; position: relative; top: 3px; width: 20px; height: 20px;
+  border: 2px solid var(--ink); border-radius: 3px 5px 2px 4px;
+}
+.tick input:checked + .box::after {
+  content: "✓"; position: absolute; left: 1px; top: -14px;
+  font-weight: 700; font-size: 28px; color: var(--ink); transform: rotate(-6deg);
+}
+.tick input:focus-visible + .box { outline: 2px dashed var(--ink); outline-offset: 3px; }
+ul.rivals { padding-left: 1.2em; }
+.doodles { position: absolute; left: 0; top: 0; bottom: 0; width: var(--m); pointer-events: none; }
+.doodles span { position: absolute; left: 50%; width: calc(var(--m) - 24px); transform: translateX(-50%) rotate(-8deg); }
+.doodles span:nth-child(even) { transform: translateX(-50%) rotate(7deg); }
+.doodles svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--pencil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .6; filter: url(#wob); }
+
+/* ---------- teacher! ---------- */
+#teacher { position: fixed; inset: 0; z-index: 100; overflow: auto; background: var(--cover); }
+#teacher:focus { outline: none; }
+#teacher .page { min-height: 100%; }
+#teacher h2 { margin-top: var(--l); }
+ol.sums { padding-left: 1.4em; }
+ol.sums i { color: var(--red); font-style: normal; font-weight: 700; margin-left: 8px; }
+.remark { display: inline-block; margin-top: var(--l); color: var(--red); font-weight: 700; font-size: 30px; transform: rotate(-6deg); }
+.pageno { display: block; margin: calc(var(--l) * 3) auto 0; padding: 0 10px; background: none; border: 0; color: var(--pencil); font-size: 17px; }
 
 /* ---------- scoresheet ---------- */
 .over { position: relative; display: grid; grid-template-columns: repeat(6, 40px) auto; height: var(--l); }
@@ -176,5 +266,5 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 @media (max-width: 520px) { .over { grid-template-columns: repeat(6, 34px) auto; } .over .ov { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .arena.shake .fist, .arena.reveal .mark { animation: none; }
+  .arena.shake .fist, .arena.reveal .mark, .arena.count .mark, .stamp.in, .bubble { animation: none; }
 }

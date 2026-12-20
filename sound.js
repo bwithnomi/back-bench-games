@@ -1,5 +1,6 @@
 // Sound effects, made in the browser (no files to download).
 // Two styles: "desi" (dhol, whistles, crowd and a recorded voice shouting Chhakka! Chauka! Gaya!) and "classic".
+// Both use the recorded voice for milestones (Anda! Fifty!) and for the teases players send.
 // Browsers only allow audio after the first tap or key press, so everything starts then.
 const Sound = (() => {
   const MODES = ["desi", "classic", "off"];
@@ -91,6 +92,8 @@ const Sound = (() => {
   const CLIPS = {
     six: ["six1", "six2"], four: ["four1"], out: ["out1", "out2", "out3"],
     win: ["win1", "win2"], lose: ["lose1"], tie: ["tie1"],
+    hattrick: ["hattrick1"], duck: ["anda1"], century: ["century1"], fifty: ["fifty1"], lastball: ["lastball1"],
+    tease0: ["tease0"], tease1: ["tease1"], tease2: ["tease2"], tease3: ["tease3"], tease4: ["tease4"],
   };
   const clipBuf = {};
   let clipsLoading = false;
@@ -113,11 +116,20 @@ const Sound = (() => {
     try { voiceSrc && voiceSrc.stop(); } catch {} // never let shouts pile up
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf;
-    src.playbackRate.value = what === "lose" ? 1 : 1.08; // a little more excited
+    src.playbackRate.value = what === "lose" || what.startsWith("tease") ? 1 : 1.08; // a little more excited
     g.gain.value = 1.6;
     src.connect(g).connect(master);
     src.start(ctx.currentTime + delay);
     voiceSrc = src;
+  }
+
+  // The school bell: a hammer rattling on a metal gong.
+  function bell(at = 0, dur = 1.3) {
+    for (let t = 0; t < dur; t += 0.045) {
+      tone({ f0: 2350, f1: 2300, type: "triangle", at: at + t, dur: 0.06, vol: 0.09 });
+      tone({ f0: 3480, f1: 3400, at: at + t, dur: 0.04, vol: 0.035 });
+    }
+    tone({ f0: 2350, f1: 2200, type: "triangle", at: at + dur, dur: 0.6, vol: 0.08 });
   }
 
   // ---------- the two styles ----------
@@ -140,14 +152,22 @@ const Sound = (() => {
       tone({ f0: 392, f1: 196, type: "triangle", at: 0.25, dur: 0.5, vol: 0.3 });
     },
     toss() { tone({ f0: 660, type: "triangle", dur: 0.08, vol: 0.3 }); tone({ f0: 990, type: "triangle", at: 0.08, dur: 0.12, vol: 0.3 }); },
-    innings() { tone({ f0: 784, at: 0.35, dur: 0.4, vol: 0.3 }); tone({ f0: 523, at: 0.6, dur: 0.6, vol: 0.3 }); },
-    win() {
-      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone({ f0: f, type: "square", at: 0.3 + i * 0.11, dur: i === 5 ? 0.5 : 0.13, vol: 0.12 }));
-      crowd(0.3, 1.8, 0.2);
+    innings() { bell(0.5); },
+    win(d = 0.25) {
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone({ f0: f, type: "square", at: d + 0.05 + i * 0.11, dur: i === 5 ? 0.5 : 0.13, vol: 0.12 }));
+      crowd(d + 0.05, 1.8, 0.2);
     },
-    lose() { [392, 349, 311, 262].forEach((f, i) => tone({ f0: f, type: "triangle", at: 0.3 + i * 0.22, dur: 0.3, vol: 0.28 })); },
-    tie() { [523, 523, 659].forEach((f, i) => tone({ f0: f, type: "triangle", at: 0.3 + i * 0.16, dur: 0.18, vol: 0.25 })); },
+    lose(d = 0.25) { [392, 349, 311, 262].forEach((f, i) => tone({ f0: f, type: "triangle", at: d + 0.05 + i * 0.22, dur: 0.3, vol: 0.28 })); },
+    tie(d = 0.25) { [523, 523, 659].forEach((f, i) => tone({ f0: f, type: "triangle", at: d + 0.05 + i * 0.16, dur: 0.18, vol: 0.25 })); },
     click() { tone({ f0: 900, f1: 700, type: "triangle", dur: 0.04, vol: 0.18 }); },
+    // "Ek, do, teen": two light taps, then a firmer one.
+    tick(step) { tone({ f0: step < 2 ? 520 : 780, f1: step < 2 ? 400 : 600, type: "triangle", dur: 0.06, vol: step < 2 ? 0.2 : 0.3 }); },
+    milestone(kind, d = 0.2) {
+      const notes = kind === "duck" ? [392, 330, 262] : [659, 784, 1047, 1319];
+      notes.forEach((f, i) => tone({ f0: f, type: "triangle", at: d + i * 0.1, dur: 0.14, vol: 0.2 }));
+      shout(kind, d);
+    },
+    tease(i) { tone({ f0: 700, f1: 1100, type: "triangle", dur: 0.08, vol: 0.15 }); shout("tease" + i, 0.05); },
   };
 
   const desi = {
@@ -167,20 +187,29 @@ const Sound = (() => {
       noise({ at: 0.15, dur: 1.1, vol: 0.18, freq: 600, q: 0.8, attack: 0.3 }); // crowd "ohhh"
     },
     toss() { dha(0); ta(0.13); },
-    innings() { chaal(0.3, 1, 0.13); },
-    win() {
-      shout("win", 0.25);
-      chaal(0.2, 3, 0.13);
-      crowd(0.2, 2.6, 0.24);
-      seeti(0.6); seeti(1.3); pipni(1.0); pipni(1.9, 0.5);
+    innings() { bell(0.6); chaal(2.1, 1, 0.13); },
+    win(d = 0.25) {
+      shout("win", d);
+      chaal(d - 0.05, 3, 0.13);
+      crowd(d - 0.05, 2.6, 0.24);
+      seeti(d + 0.35); seeti(d + 1.05); pipni(d + 0.75); pipni(d + 1.65, 0.5);
     },
-    lose() { shout("lose", 0.25); dha(0.2, 0.5); dha(0.75, 0.4); },
-    tie() { shout("tie", 0.25); dha(0.2); ta(0.34); dha(0.48); },
+    lose(d = 0.25) { shout("lose", d); dha(d - 0.05, 0.5); dha(d + 0.5, 0.4); },
+    tie(d = 0.25) { shout("tie", d); dha(d - 0.05); ta(d + 0.09); dha(d + 0.23); },
+    tick(step) { if (step < 2) ta(0, 0.35); else dha(0, 0.55); },
+    milestone(kind, d = 0.2) {
+      shout(kind, d);
+      if (kind === "fifty" || kind === "century") { chaal(d + 0.1, kind === "century" ? 2 : 1, 0.12); seeti(d + 0.5); crowd(d, 1.6, 0.22); }
+      else if (kind === "hattrick") { crowd(d, 1.8, 0.26); seeti(d + 0.3); seeti(d + 0.8); }
+      else if (kind === "duck") { pipni(d + 0.55, 0.25); pipni(d + 0.85, 0.5); } // a sad little trumpet
+    },
+    tease(i) { shout("tease" + i, 0); },
   };
 
   return {
+    hush: false, // the teacher page keeps the game quiet
     play(name, ...args) {
-      if (mode === "off" || !ctx || ctx.state !== "running") return;
+      if (this.hush || mode === "off" || !ctx || ctx.state !== "running") return;
       const kit = mode === "desi" ? desi : classic;
       if (!kit[name]) return;
       try { kit[name](...args); } catch {}
