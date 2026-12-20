@@ -1,0 +1,46 @@
+/* Dots and Boxes: same exercise book, two pens. */
+.dots-board { display: block; width: 100%; max-width: 440px; margin: 0 auto; overflow: visible; }
+.dots-board .dots circle { fill: var(--ink); }
+.dots-board .drawn { stroke-width: 4.5; stroke-linecap: round; filter: url(#wobl); }
+.dots-board .drawn.fresh { stroke-dasharray: 1; animation: draw .28s ease-out; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.dots-board .lastline { stroke: var(--hi); stroke-width: 13; stroke-linecap: round; opacity: .75; }
+.dots-board .pendingline { stroke-width: 3; stroke-dasharray: 5 6; stroke-linecap: round; opacity: .6; }
+.dots-board .claimed text { font: 700 32px "Kalam", cursive; text-anchor: middle; }
+.dots-board .claimed.fresh text { animation: write .35s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes write { from { opacity: 0; transform: scale(1.6) rotate(-12deg); } to { opacity: 1; transform: none; } }
+.dots-board .slot { cursor: pointer; outline: none; }
+.dots-board .slot .hit { stroke: transparent; stroke-width: 26; stroke-linecap: round; }
+.dots-board .slot .ghost { stroke-width: 3; stroke-dasharray: 4 7; stroke-linecap: round; opacity: 0; }
+.dots-board .slot:hover .ghost { opacity: .55; }
+.dots-board .slot:focus-visible .ghost { opacity: .9; stroke-dasharray: none; }
+.dots-board .slot:focus-visible .hit { stroke: rgba(255, 225, 77, .5); stroke-width: 16; }
+.board-wrap { margin-top: 4px; }
+
+.dots-score { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+.dots-team { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.dots-team .name { font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dots-team .name mark { background: linear-gradient(transparent 50%, var(--hi) 50% 92%, transparent 92%); color: inherit; padding: 0 3px; }
+.dots-team .score { font-weight: 700; font-size: 42px; line-height: calc(var(--l) * 2); }
+.call .hi { background: linear-gradient(transparent 45%, var(--hi) 45% 92%, transparent 92%); padding: 0 6px; }
+.dots-bubble { text-align: center; font-weight: 700; font-size: 22px; }
+.teases { text-align: center; margin-top: 8px; }
+.friend-line { margin-top: 8px; }
+.other-game { margin-top: var(--l); }
+.other-game a { color: var(--ink); font-weight: 700; text-decoration: underline var(--red); text-underline-offset: 5px; }
+.other-game a:hover { background: var(--hi); }
+
+/* the home page's little board: the pen closes one box */
+.dots-demo { position: relative; width: 150px; margin-top: var(--l); }
+.dots-demo .dots-board { max-width: 150px; margin: 0; }
+.dots-demo .claimed text { font-size: 38px; }
+
+@media (max-width: 520px) {
+  .dots-score { column-gap: 12px; }
+  .dots-team .name { font-size: 19px; }
+  .dots-team .score { font-size: 34px; }
+  .dots-title { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots-board .drawn.fresh, .dots-board .claimed.fresh text { animation: none; }
+}

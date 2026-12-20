@@ -357,3 +357,8 @@ ol.sums i { color: var(--red); font-style: normal; font-weight: 700; margin-left
   .paperball.incoming, .paperball.away { animation: paper-fade 1.2s forwards; }
   @keyframes paper-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* link to the other game in the notebook */
+.other-game { margin-top: var(--l); }
+.other-game a { color: var(--ink); font-weight: 700; text-decoration: underline var(--red); text-underline-offset: 5px; }
+.other-game a:hover { background: var(--hi); }

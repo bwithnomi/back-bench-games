@@ -37,3 +37,7 @@ Import this repository on [Vercel](https://vercel.com/new) and deploy with the d
 - A shareable scorecard picture, drawn as a torn exercise-book page.
 - A "Teacher!" button that hides the game behind a maths page (tap the page number to come back).
 
+
+## Dots and Boxes
+
+A second game in the same notebook, at `dots.html`: take turns joining two dots; close a box, write your initial in it and go again. Board 3×3, 4×4 or 5×5. Play a friend online (same free relays and rooms), pass the phone, or play the computer (easy or sneaky).
