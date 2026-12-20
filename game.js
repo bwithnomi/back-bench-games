@@ -576,8 +576,13 @@ function onGuestData(d) {
   if (d.type !== "state") return;
   const s = cleanState(d.s);
   if (!s) return;
+  if (G.state && s.mid === G.state.mid && s.seq < G.state.seq) return; // an older copy arriving late
+  const same = G.screen === "game" && !G.oppLeft && !G.error && G.state && s.seq === G.state.seq && s.mid === G.state.mid
+    && s.picks[0] === G.state.picks[0] && s.picks[1] === G.state.picks[1];
   G.state = s;
-  if (G.waitId && Number(d.ack) >= G.waitId) { G.waitId = 0; G.pending = null; }
+  const acked = G.waitId && Number(d.ack) >= G.waitId;
+  if (acked) { G.waitId = 0; G.pending = null; }
+  if (same && !acked) return; // a repeat of what's on screen: no need to redraw
   G.screen = "game"; G.oppLeft = false; G.error = "";
   render();
 }
@@ -672,6 +677,8 @@ function cleanState(s) {
 setInterval(() => {
   if ((G.mode !== "host" && G.mode !== "guest") || !G.conn || !G.conn.open) return;
   send({ type: "ping" });
+  // The host repeats the current state, so one lost message can't leave the friend stuck.
+  if (G.mode === "host" && G.state && !G.oppLeft) broadcast();
   // A throw still unanswered after a few seconds may have been lost on the way: send it again.
   if (G.mode === "guest" && G.waitId && G.lastActMsg && G.lastActMsg.id === G.waitId) send(G.lastActMsg);
   if (Date.now() - G.lastSeen > 15000) {
@@ -860,7 +867,8 @@ function renderHome() {
 
     ${recordHtml()}
 
-    <h2>How to play</h2>
+    <details class="how-box">
+    <summary>How to play</summary>
     <ol class="how">
       <li>Call odd or even, then both throw. The total decides the toss.</li>
       <li>The toss winner picks bat or bowl.</li>
@@ -868,7 +876,9 @@ function renderHome() {
       <li>Otherwise the batter scores what they threw. A thumbs up <span class="inline-hand" aria-hidden="true">${handSVG(6)}</span> is 6.</li>
       <li>When the batter runs out of wickets or overs, swap. Beat their score to win.</li>
     </ol>
-    <p class="pencil">Press 1 to 6 on your keyboard to throw. If a teacher walks in, tap Teacher! during a match, and tap the page number to come back. ${muteHtml()}</p>`;
+    <p class="pencil">Press 1 to 6 on your keyboard to throw. Teacher coming? Tap Teacher! in a match, then the page number to come back.</p>
+    </details>
+    <p class="pencil sound-line">${muteHtml()}</p>`;
 }
 
 // ----- the home page's demo throw: two fists, "Ek, do, teen", then a reveal -----
@@ -900,8 +910,8 @@ function runDemo(next) {
 }
 
 function muteHtml() {
-  const label = { desi: "Desi", classic: "Classic", off: "Off" }[Sound.mode];
-  return `<button class="text mute" data-a="mute" title="Change sound: Desi, Classic or Off">Sound: ${label}</button>`;
+  const on = Sound.mode !== "off";
+  return `<button class="text mute" data-a="mute" aria-pressed="${on}" title="Turn sound ${on ? "off" : "on"}">Sound: ${on ? "on" : "off"}</button>`;
 }
 
 // ----- records, kept in this browser -----
@@ -1154,7 +1164,10 @@ function renderGame() {
     } else prompt = `${esc(s.names[opp])} is calling odd or even…`;
   } else if (throwing || (counting && s.phase === "toss-choice")) {
     if (s.phase === "toss-throw") prompt = `${s.caller === me ? "You" : esc(s.names[opp])} called ${s.call}. Throw for the toss.`;
-    else if (s.phase === "play") prompt = s.batting === me ? "You're batting. Throw your shot." : "You're bowling. Guess their number.";
+    else if (s.phase === "play") {
+      const first = s.last && s.last.kind === "start"; // the line above already says who bats
+      prompt = s.batting === me ? (first ? "Throw your shot." : "You're batting. Throw your shot.") : (first ? "Guess their number." : "You're bowling. Guess their number.");
+    }
     if (myPicked && throwing) prompt = `Waiting for ${esc(s.names[opp])} to throw…${G.myCall ? " You called a wicket." : ""}`;
     if (offline || counting) prompt = "";
     const ban = banned(s, me);
@@ -1191,10 +1204,10 @@ function renderGame() {
   const canTease = (G.mode === "cpu" || (!offline && !G.oppLeft && G.conn && G.conn.open));
   let teases = "";
   if (canTease && G.teaseOpen) {
-    const bluff = view.phase === "play" ? `<p class="bluff"><span class="pencil">Bluff:</span> Main ${[...Array(7 - lowest(s)).keys()].map((k) => k + lowest(s)).map((n) => `<button class="bluffn" data-a="bluff" data-v="${n}" aria-label="Say you'll throw ${n}">${n}</button>`).join("")} daalunga!</p>` : "";
+    if (G.bluffN == null || G.bluffN < lowest(s)) G.bluffN = lowest(s) + Math.floor(Math.random() * (7 - lowest(s)));
+    const bluff = view.phase === "play" ? `<button class="tease" data-a="bluff" data-v="${G.bluffN}">${bluffText(G.bluffN)}</button>` : "";
     teases = `<div class="teases open" role="group" aria-label="Say something to ${esc(s.names[opp])}">
-      <p class="lines-row">${teaseSet(view).map((k) => `<button class="tease" data-a="tease" data-v="${k}">${PHRASES[k]}</button>`).join("")}</p>
-      ${bluff}
+      <p class="lines-row">${teaseSet(view).map((k) => `<button class="tease" data-a="tease" data-v="${k}">${PHRASES[k]}</button>`).join("")}${bluff}</p>
       <p><button class="text paper" data-a="paper">Throw a paper ball</button> <button class="text say" data-a="say" aria-expanded="true">close</button></p></div>`;
   } else if (canTease) teases = `<div class="teases"><button class="text say" data-a="say" aria-expanded="false">Say something to ${esc(s.names[opp])}</button></div>`;
   // The full house rules, under the play area rather than crowding the header.
@@ -1265,9 +1278,9 @@ function resultHtml(s, lock) {
     // Write the lines once: a re-render carries on from where the pen was, instead of starting over.
     if (!G.plines || G.plines.mid !== s.mid) G.plines = { mid: s.mid, at: Date.now() };
     const gone = (Date.now() - G.plines.at) / 1000;
-    punish = `<div class="lines"><p class="pencil">Punishment: write it 10 times.</p>${Array.from({ length: 10 }, (_, k) => `<span class="pline" style="animation-delay:${(k * 0.35 + 0.4 - gone).toFixed(2)}s">${esc(pl)}</span>`).join("")}</div>`;
+    punish = `<div class="lines"><p class="pencil">Punishment: write it 100 times.</p>${Array.from({ length: 3 }, (_, k) => `<span class="pline" style="animation-delay:${(k * 0.35 + 0.4 - gone).toFixed(2)}s">${esc(pl)}</span>`).join("")}<span class="pline more" style="animation-delay:${(1.45 - gone).toFixed(2)}s">…97 more to go</span></div>`;
   }
-  else if (pl) punish = `<p class="pencil">${esc(s.names[1 - me])} has to write “${esc(pl)}” 10 times.</p>`;
+  else if (pl) punish = `<p class="pencil">${esc(s.names[1 - me])} has to write “${esc(pl)}” 100 times.</p>`;
   const nickLine = earnedNicks(s).map((n, i) => (n ? `<p class="pencil">${i === me ? "Your" : `${esc(s.names[i])}'s`} nickname next match: <span class="nick-new">${esc(n)}</span></p>` : "")).join("");
   // Red pen: the winner writes one line on the loser's page.
   const sl = G.sledge && G.sledge.mid === s.mid ? G.sledge : null;
@@ -1712,7 +1725,7 @@ $app.addEventListener("click", (e) => {
     case "choose": return act({ type: "choose", bat: v === "bat" });
     case "rematch": if (v === "badla") tease("badla", true); return act({ type: "rematch" });
     case "tease": return tease(v);
-    case "say": G.teaseOpen = !G.teaseOpen; render(); return $app.querySelector(G.teaseOpen ? ".tease" : ".say")?.focus();
+    case "say": G.teaseOpen = !G.teaseOpen; G.bluffN = null; render(); return $app.querySelector(G.teaseOpen ? ".tease" : ".say")?.focus();
     case "teacher": return toggleTeacher(true);
     case "card": return shareCard(b);
   }

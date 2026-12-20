@@ -75,10 +75,11 @@
       } else if (type === 9) { // SUBACK
         this.up = true; this.fails = 0;
         clearInterval(this.ping);
+        // Ping often and drop a link that has gone quiet, so a stalled relay is replaced within seconds.
         this.ping = setInterval(() => {
-          if (Date.now() - this.lastRx > 45000) { try { this.ws.close(); } catch {} return; }
+          if (Date.now() - this.lastRx > 12000) { try { this.ws.close(); } catch {} return; }
           this.raw(new Uint8Array([0xc0, 0]));
-        }, 15000);
+        }, 5000);
         this.onChange();
       } else if (type === 3) { // PUBLISH
         const tl = (body[0] << 8) | body[1];

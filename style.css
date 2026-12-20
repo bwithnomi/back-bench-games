@@ -182,9 +182,6 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 .teases { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 14px; margin-top: var(--l); }
 .teases.open { flex-direction: column; align-items: center; text-align: center; }
 .teases .lines-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
-.bluff { font-size: 19px; }
-.bluffn { background: none; border: 0; padding: 0 5px; font: inherit; font-weight: 700; color: var(--ink); text-decoration: underline dotted var(--pencil); text-underline-offset: 5px; }
-.bluffn:hover { background: var(--hi); }
 .paper { font-size: 18px; margin-right: 10px; }
 .bubble.has-chicken { padding-top: 0; }
 .bubble .chicken { display: block; width: 44px; height: 44px; margin: 0 auto -4px; }
@@ -211,7 +208,13 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 .lines p { text-align: center; }
 .pline { display: block; width: max-content; max-width: 100%; overflow: hidden; white-space: nowrap; color: var(--pencil); font-size: 19px; line-height: var(--l);
   clip-path: inset(0 100% 0 0); animation: write .55s steps(18, end) forwards; }
-.nick-new { color: var(--red); font-weight: 700; }
+.nick-new { color: var(--red); font-weight: 700; white-space: nowrap; }
+.pline.more { font-style: italic; }
+.how-box { margin-top: var(--l); }
+.how-box summary { cursor: pointer; width: max-content; font-weight: 700; font-size: 25px; line-height: var(--l); text-decoration: underline var(--red); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.how-box summary::marker { color: var(--pencil); }
+.how-box summary:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.sound-line { margin-top: var(--l); }
 @keyframes write { to { clip-path: inset(0 0 0 0); } }
 
 /* paper ball across the desk, and a nudge that shakes the page */

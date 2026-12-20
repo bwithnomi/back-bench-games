@@ -3,11 +3,12 @@
 // Both use the recorded voice for milestones (Anda! Fifty!) and for the teases players send.
 // Browsers only allow audio after the first tap or key press, so everything starts then.
 const Sound = (() => {
-  const MODES = ["desi", "classic", "off"];
+  const MODES = ["desi", "off"]; // "classic" from older versions plays as desi
   let mode = "desi";
   try {
     const m = localStorage.getItem("hc-sound");
     if (MODES.includes(m)) mode = m;
+    else if (m === "classic") mode = "desi";
     else if (localStorage.getItem("hc-mute") === "1") mode = "off"; // older setting
   } catch {}
 
@@ -104,13 +105,19 @@ const Sound = (() => {
   function loadClips() {
     if (clipsLoading || !ctx) return;
     clipsLoading = true;
-    Object.values(CLIPS).flat().forEach((name) => {
+    // Four at a time, match shouts first, so a phone isn't flooded with downloads.
+    const queue = [...new Set(Object.values(CLIPS).flat())];
+    const next = () => {
+      const name = queue.shift();
+      if (!name) return;
       fetch(`sounds/${name}.m4a`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
         .then((b) => new Promise((ok, bad) => ctx.decodeAudioData(b, ok, bad)))
         .then((buf) => { clipBuf[name] = buf; })
-        .catch(() => {});
-    });
+        .catch(() => {})
+        .finally(next);
+    };
+    for (let k = 0; k < 4; k++) next();
   }
   let voiceSrc = null;
   function shout(what, delay = 0) {
@@ -228,7 +235,7 @@ const Sound = (() => {
     },
     get mode() { return mode; },
     get muted() { return mode === "off"; },
-    // Desi → Classic → Off → Desi
+    // Desi ⇄ Off
     cycle() {
       mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
       try { localStorage.setItem("hc-sound", mode); localStorage.removeItem("hc-mute"); } catch {}
