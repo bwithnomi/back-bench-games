@@ -93,8 +93,12 @@ const Sound = (() => {
     six: ["six1", "six2"], four: ["four1"], out: ["out1", "out2", "out3"],
     win: ["win1", "win2"], lose: ["lose1"], tie: ["tie1"],
     hattrick: ["hattrick1"], duck: ["anda1"], century: ["century1"], fifty: ["fifty1"], lastball: ["lastball1"],
-    tease0: ["tease0"], tease1: ["tease1"], tease2: ["tease2"], tease3: ["tease3"], tease4: ["tease4"],
+    calledit: ["t_bolatha"],
+    t_oye: ["tease0"], t_aaja: ["tease1"], t_bachgaya: ["tease2"], t_kyabaat: ["tease3"], t_hehe: ["tease4"],
   };
+  // Newer teases and bluffs: sounds/t_<name>.m4a
+  ["nikal", "pavilion", "tata", "tukka", "dikha", "bachke", "darr", "daal", "bas", "practice", "badla", "agli", "jaldi",
+   "bluff0", "bluff1", "bluff2", "bluff3", "bluff4", "bluff5", "bluff6"].forEach((k) => { CLIPS["t_" + k] = ["t_" + k]; });
   const clipBuf = {};
   let clipsLoading = false;
   function loadClips() {
@@ -116,7 +120,7 @@ const Sound = (() => {
     try { voiceSrc && voiceSrc.stop(); } catch {} // never let shouts pile up
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf;
-    src.playbackRate.value = what === "lose" || what.startsWith("tease") ? 1 : 1.08; // a little more excited
+    src.playbackRate.value = what === "lose" || what.startsWith("t_") ? 1 : 1.08; // a little more excited
     g.gain.value = 1.6;
     src.connect(g).connect(master);
     src.start(ctx.currentTime + delay);
@@ -167,7 +171,13 @@ const Sound = (() => {
       notes.forEach((f, i) => tone({ f0: f, type: "triangle", at: d + i * 0.1, dur: 0.14, vol: 0.2 }));
       shout(kind, d);
     },
-    tease(i) { tone({ f0: 700, f1: 1100, type: "triangle", dur: 0.08, vol: 0.15 }); shout("tease" + i, 0.05); },
+    tease(k) { tone({ f0: 700, f1: 1100, type: "triangle", dur: 0.08, vol: 0.15 }); shout("t_" + k, 0.05); },
+    // A crumpled paper ball: a soft whoosh, then a papery thup.
+    paper(away) {
+      noise({ at: 0, dur: 0.35, vol: 0.1, type: "bandpass", freq: away ? 1800 : 1200, q: 0.7, attack: 0.15 });
+      if (!away) { noise({ at: 0.55, dur: 0.06, vol: 0.4, type: "lowpass", freq: 900 }); noise({ at: 0.78, dur: 0.04, vol: 0.18, type: "lowpass", freq: 900 }); }
+    },
+    nudge() { [0, 0.12].forEach((at) => tone({ f0: 180, f1: 160, type: "sawtooth", at, dur: 0.09, vol: 0.18, lp: 900 })); shout("t_jaldi", 0.2); },
   };
 
   const desi = {
@@ -203,7 +213,9 @@ const Sound = (() => {
       else if (kind === "hattrick") { crowd(d, 1.8, 0.26); seeti(d + 0.3); seeti(d + 0.8); }
       else if (kind === "duck") { pipni(d + 0.55, 0.25); pipni(d + 0.85, 0.5); } // a sad little trumpet
     },
-    tease(i) { shout("tease" + i, 0); },
+    tease(k) { shout("t_" + k, 0); },
+    paper: (away) => classic.paper(away),
+    nudge() { dha(0, 0.5); dha(0.12, 0.5); shout("t_jaldi", 0.15); },
   };
 
   return {

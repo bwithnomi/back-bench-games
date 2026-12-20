@@ -28,7 +28,10 @@ Import this repository on [Vercel](https://vercel.com/new) and deploy with the d
 - Hand-drawn finger throws, with an "Ek, do, teen!" countdown before every reveal.
 - House rules: overs limit, a fist that counts as 0, and no same number three times in a row.
 - Milestone stamps and shouts: Anda (duck), Fifty, Century, Hat-trick, Last ball.
-- Teases ("Chal oye!", "Bach gaya!"...) you can send to your friend, and a computer that answers back.
+- Teases that change with the moment ("Chal nikal!" after a wicket, "Tukka tha!" after their six), bluffs ("Main 4 daalunga!") and paper balls you can throw at your friend; the computer answers back.
+- "Jaldi kar!" nudge when your friend takes too long, then "Darr gaya?".
+- "Bola tha na!": the bowler can secretly call a wicket (3 a match).
+- Loser writes punishment lines, earns a nickname for the rematch, and gets a "Badla lena hai?" button; the winner writes one line on the loser's page in red pen.
 - An Easy or Sneaky computer; Sneaky learns the numbers you like to throw.
 - Your record and head-to-head tallies, kept in your browser.
 - A shareable scorecard picture, drawn as a torn exercise-book page.

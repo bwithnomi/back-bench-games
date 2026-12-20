@@ -10,7 +10,9 @@ const PEER_PREFIX = "hand-cricket-school-v1-";
 
 const DEFAULT_RULES = { overs: 0, zero: false, norepeat: false };
 const OVER_OPTIONS = [0, 1, 2, 5];
-const MILESTONES = ["hattrick", "duck", "century", "fifty", "lastball"]; // in order of importance
+const MILESTONES = ["calledit", "hattrick", "duck", "century", "fifty", "lastball"]; // in order of importance
+const CALLS = 3; // wicket calls each bowler gets per match
+const NICKS = ["Anda King", "Chhakka Sahab", "Tail-ender Sahab"];
 const rid = () => Math.random().toString(36).slice(2, 10);
 
 function newState(names, wickets, caller, rules) {
@@ -28,6 +30,10 @@ function newState(names, wickets, caller, rules) {
     last: null, winner: null,
     seq: 0,
     mid: rid(), // match id, so a finished match is only counted once in the records
+    calls: [CALLS, CALLS], // "Bola tha na": wicket calls left
+    pcall: [false, false], // a call made with this ball's throw (secret until the reveal)
+    called: [0, 0],        // calls that came true
+    nick: [null, null],    // nicknames earned in the last match
   };
 }
 
@@ -37,6 +43,10 @@ function fixState(s) {
   s.rules = { ...DEFAULT_RULES, ...(s.rules || {}) };
   if (!Array.isArray(s.hist)) s.hist = [[], []];
   if (!s.mid) s.mid = rid();
+  if (!Array.isArray(s.calls)) s.calls = [CALLS, CALLS];
+  if (!Array.isArray(s.pcall)) s.pcall = [false, false];
+  if (!Array.isArray(s.called)) s.called = [0, 0];
+  if (!Array.isArray(s.nick)) s.nick = [null, null];
   return s;
 }
 
@@ -62,6 +72,7 @@ function apply(state, p, a) {
       if (s.phase !== "toss-throw" && s.phase !== "play") return null;
       if (s.picks[p] != null || !Number.isInteger(a.n) || a.n < lowest(s) || a.n > 6 || a.n === banned(s, p)) return null;
       s.picks[p] = a.n;
+      if (a.call === true && s.phase === "play" && p !== s.batting && s.calls[p] > 0) s.pcall[p] = true;
       if (s.picks[0] != null && s.picks[1] != null) resolve(s);
       break;
     case "choose":
@@ -72,7 +83,7 @@ function apply(state, p, a) {
       break;
     case "rematch":
       if (s.phase !== "over") return null;
-      { const n = newState(s.names, s.wickets, 1 - s.caller, s.rules); n.seq = s.seq + 1; return n; }
+      { const n = newState(s.names, s.wickets, 1 - s.caller, s.rules); n.seq = s.seq + 1; n.nick = earnedNicks(s); return n; }
     default:
       return null;
   }
@@ -95,6 +106,9 @@ function resolve(s) {
 
   const bat = s.batting, bowl = 1 - bat;
   const out = picks[0] === picks[1];
+  const called = !!s.pcall[bowl];
+  s.pcall = [false, false];
+  if (called) s.calls[bowl]--;
   // With the fist rule, a batter's fist (0) scores whatever the bowler threw.
   const runs = out ? 0 : picks[bat] === 0 ? picks[bowl] : picks[bat];
   const before = s.score[bat];
@@ -107,11 +121,12 @@ function resolve(s) {
   for (const p of [0, 1]) { s.hist[p].push(picks[p]); if (s.hist[p].length > 2) s.hist[p].shift(); }
 
   const ms = [];
+  if (out && called) { ms.push("calledit"); s.called[bowl]++; }
   if (out && s.logs[bat].length >= 3 && s.logs[bat].slice(-3).every((b) => b === "W")) ms.push("hattrick");
   if (out && sinceWicket === 0) ms.push("duck");
   if (!out && Math.floor(s.score[bat] / 100) > Math.floor(before / 100)) ms.push("century");
   else if (!out && Math.floor(s.score[bat] / 50) > Math.floor(before / 50)) ms.push("fifty");
-  s.last = { kind: "ball", picks, out, runs, batter: bat, ms };
+  s.last = { kind: "ball", picks, out, runs, batter: bat, ms, called };
 
   const lastBall = !!s.rules.overs && s.balls[bat] >= s.rules.overs * 6;
   if (s.innings === 2 && s.score[bat] >= s.target) {
@@ -132,8 +147,23 @@ function resolve(s) {
   }
 }
 
-// Hide the opponent's pending pick before sending state to the guest.
-function sanitize(s) { return { ...s, picks: s.picks.map((x) => x != null) }; }
+// Nicknames a finished match gives out, carried into the rematch.
+function earnedNicks(s) {
+  return [0, 1].map((i) => {
+    if (s.phase !== "over") return null;
+    let since = 0, duck = false;
+    for (const b of s.logs[i]) { if (b === "W") { if (since === 0) duck = true; since = 0; } else since += +b; }
+    const sixes = s.logs[i].filter((b) => b === "6").length >= 3;
+    if (sixes && s.winner === i) return NICKS[1]; // a winner's sixes beat their duck
+    if (duck) return NICKS[0];
+    if (sixes) return NICKS[1];
+    if (s.winner === 1 - i) return NICKS[2];
+    return null;
+  });
+}
+
+// Hide the opponent's pending pick (and any wicket call) before sending state to the guest.
+function sanitize(s) { return { ...s, picks: s.picks.map((x) => x != null), pcall: [false, false] }; }
 
 // ---------------- Controller ----------------
 
@@ -166,6 +196,9 @@ const G = {
   rk: null, rkTok: -1,  // the result currently on screen
   count: null,          // "Ek, do, teen" countdown before a result is shown
   slam: null, shown: null, bubble: null, recNote: null,
+  callArmed: false, myCall: false, // "Bola tha na": a wicket call for the next throw
+  nudgeLvl: 0, waitKey: "", waitAt: 0, cpuNudged: 0, lastNudge: 0,
+  sledge: null,                    // red-pen line written on the loser's page
 };
 
 const $app = document.getElementById("app");
@@ -219,6 +252,7 @@ function newToken() {
   G.cpuBusy = false; G.confirmLeave = false; G.reconnecting = false; G.tries = 0;
   G.waitId = 0; G.pending = null; G.actId = 0; G.lastAck = 0; G.hostReady = false; G.resuming = false;
   G.count = null; G.slam = null; G.shown = null; G.bubble = null; G.teaseOpen = false;
+  G.callArmed = false; G.myCall = false; G.nudgeLvl = 0; G.cpuNudged = 0; G.sledge = null;
   return G.token;
 }
 
@@ -337,7 +371,7 @@ function cpuTurn() {
   };
   if (s.phase === "toss-call" && s.caller === c) later(700, { type: "call", choice: Math.random() < 0.5 ? "odd" : "even" });
   else if ((s.phase === "toss-throw" || s.phase === "play") && s.picks[0] != null && s.picks[c] == null)
-    later(450, { type: "pick", n: cpuPick(s) });
+    later(450, { type: "pick", n: cpuPick(s), call: G.cpuLevel === "sneaky" && s.phase === "play" && s.batting === 0 && s.calls[c] > 0 && Math.random() < 0.15 });
   else if (s.phase === "toss-choice" && s.tossWinner === c) later(900, { type: "choose", bat: Math.random() < 0.5 });
 }
 
@@ -345,12 +379,19 @@ function cpuTurn() {
 function cpuBanter(s) {
   const L = s.last;
   if (G.mode !== "cpu" || !L || L.kind !== "ball" || s.phase === "over") return;
-  const tok = G.token, say = (i, chance) => {
-    if (Math.random() < chance) setTimeout(() => { if (tok === G.token) showBubble(1, i); }, 1300);
+  const tok = G.token, pickOf = (a) => a[Math.floor(Math.random() * a.length)];
+  const say = (keys, chance) => {
+    if (Math.random() < chance) { const k = pickOf(keys); setTimeout(() => { if (tok === G.token) sayPhrase(1, k); }, 1300); return true; }
   };
-  if (L.out && L.batter === 0) say(4, 0.45);            // got you out: "Hehe!"
-  else if (!L.out && L.batter === 1 && L.runs === 6) say(0, 0.4); // hit a six: "Chal oye!"
-  else if (!L.out && L.batter === 0 && L.runs === 6) say(3, 0.3); // you hit a six: "Kya baat hai!"
+  let said = false;
+  if (L.out && L.batter === 0) said = say(["nikal", "pavilion", "hehe", "tata"], 0.5);
+  else if (!L.out && L.batter === 1 && L.runs === 6) said = say(["oye", "hehe"], 0.4);
+  else if (!L.out && L.batter === 0 && L.runs >= 4) said = say(["tukka", "kyabaat", "dikha"], 0.35);
+  // Now and then it bluffs about its next throw.
+  if (!said && s.phase === "play" && Math.random() < 0.12) {
+    const n = lowest(s) + Math.floor(Math.random() * (7 - lowest(s)));
+    setTimeout(() => { if (tok === G.token) showBubble(1, bluffText(n), ["tease", "bluff" + n]); }, 1700);
+  }
 }
 
 function startCpu(state) {
@@ -463,7 +504,7 @@ function onHostConnection(conn, tok) {
     G.lastSeen = Date.now();
     if (G.oppLeft) { G.oppLeft = false; render(); }
     if (d.type === "ping") send({ type: "pong" });
-    else if (d.type === "tease") hearTease(1, d.i);
+    else if (hearFun(1, d)) return;
     else if (d.type === "action" && d.a && typeof d.a === "object") {
       const id = Number(d.id) || 0;
       if (id && id <= G.lastAck) { broadcast(); return; } // a re-sent copy we already handled
@@ -531,7 +572,7 @@ function onGuestData(d) {
   if (d.type === "ping") { send({ type: "pong" }); return; }
   if (d.type === "full") { guestFail("full"); return; }
   if (d.type === "replaced") { goHome("This match is now open in another tab or window."); return; }
-  if (d.type === "tease") { hearTease(0, d.i); return; }
+  if (hearFun(0, d)) return;
   if (d.type !== "state") return;
   const s = cleanState(d.s);
   if (!s) return;
@@ -617,10 +658,13 @@ function cleanState(s) {
     picks: pair(s.picks, (x) => !!x),
     last: L && ["toss", "start", "ball"].includes(L.kind) ? {
       kind: L.kind, picks: pair(L.picks, hand), ms: Array.isArray(L.ms) ? L.ms.filter((m) => MILESTONES.includes(m)).slice(0, 5) : [], sum: num(L.sum), parity: L.parity === "odd" ? "odd" : "even",
-      out: !!L.out, runs: num(L.runs), batter: pi(L.batter), end: ends.includes(L.end) ? L.end : undefined,
+      out: !!L.out, runs: num(L.runs), batter: pi(L.batter), called: !!L.called, end: ends.includes(L.end) ? L.end : undefined,
     } : null,
     winner: s.winner === -1 ? -1 : pi(s.winner),
     seq: num(s.seq),
+    calls: pair(s.calls, (x) => Math.min(CALLS, num(x))), pcall: [false, false],
+    called: pair(s.called, num),
+    nick: pair(s.nick, (x) => (NICKS.includes(x) ? x : null)),
   };
 }
 
@@ -682,9 +726,20 @@ function copyText(text, btn) {
 // ---------------- Rendering ----------------
 
 const WICKET_OPTIONS = [1, 2, 3, 5, 10];
-const TEASES = ["Chal oye!", "Aaja, aaja!", "Bach gaya!", "Kya baat hai!", "Hehe!"];
+// Teases, with the recorded clip each one plays.
+const PHRASES = {
+  oye: "Chal oye!", aaja: "Aaja, aaja!", bachgaya: "Bach gaya!", kyabaat: "Kya baat hai!", hehe: "Hehe!",
+  nikal: "Chal nikal!", pavilion: "Pavilion jao!", tata: "Ta-ta bye bye!", tukka: "Tukka tha!",
+  dikha: "Ek baar aur kar ke dikha!", bachke: "Ab bach ke dikha!", darr: "Darr gaya?", daal: "Daal na!",
+  bas: "Bas itna hi?", practice: "Ghar ja ke practice kar!", badla: "Badla lunga!", agli: "Agli baar dekhna!",
+  jaldi: "Jaldi kar!",
+};
+const OLD_TEASES = ["oye", "aaja", "bachgaya", "kyabaat", "hehe"]; // what older versions send
+const bluffText = (n) => `Main ${n === 0 ? "mutthi" : n} daalunga!`;
+const CPU_SLEDGES = ["Ghar ja ke practice kar!", "Phir aana, bachche!", "Computer se panga? Hehe!"];
 const COUNT_WORDS = ["Ek!", "Do!", "Teen!"];
 const STAMPS = {
+  calledit: ["Bola tha na!", "called the wicket"],
   hattrick: ["Hat-trick!", "three wickets in a row"],
   duck: ["Anda!", "out for a duck"],
   century: ["Century!", ""],
@@ -889,7 +944,7 @@ function teamHtml(s, i) {
   const playing = s.phase === "play";
   const batting = playing && s.batting === i;
   const hasBatted = s.balls[i] > 0 || batting;
-  const name = esc(s.names[i]) + (i === G.me ? " (you)" : "");
+  const name = esc(s.names[i]) + (i === G.me ? " (you)" : "") + (s.nick && s.nick[i] ? ` <span class="nick">“${esc(s.nick[i])}”</span>` : "");
   let meta = "yet to bat";
   if (hasBatted) meta = (s.rules.overs ? `${overs(s.balls[i])} of ${plural(s.rules.overs, "over")}` : plural(s.balls[i], "ball")) + (batting ? ", batting" : "");
   else if (playing) meta = "bowling";
@@ -971,8 +1026,17 @@ function startCount(rk) {
 }
 
 function bubbleHtml(who) {
-  return G.bubble && G.bubble.who === who ? `<span class="bubble" role="status">${esc(TEASES[G.bubble.i])}</span>` : "";
+  if (!G.bubble || G.bubble.who !== who) return "";
+  return `<span class="bubble ${G.bubble.chicken ? "has-chicken" : ""}" role="status">${G.bubble.chicken ? CHICKEN : ""}${esc(G.bubble.text)}</span>`;
 }
+const CHICKEN = `<svg class="chicken" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17 31c0-9 6-15 13-15 6 0 10 4 10 9 0 3-1 5-3 7l8 3c-1 9-9 14-18 14-6 0-10-3-10-9z"/><path d="M40 21l7 2-7 3"/>
+  <path d="M29 16c-2-4 2-7 4-4 1-4 6-3 4 2"/><circle cx="35" cy="21" r="1.3"/><path d="M22 34c4 1 7 4 8 8"/>
+  <path d="M26 47l-1 7m0 0l-3 1m3-1l3 1M34 47l1 7m0 0l-3 1m3-1l3 1"/></g></svg>`;
+const PAPER = `<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#16307e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#f2f5f9" d="M30 6l9 5 10 1 3 11 4 9-5 9-2 10-11 3-9 2-9-5-9-3-2-10-5-8 4-9 2-11 10-2z"/>
+  <path fill="none" d="M18 19l9 8 10-6M27 27l-2 12 11 6M37 21l9 13M25 39l-11 1M36 45l7-11" opacity=".7"/>
+  <path fill="none" stroke="#bfd0e8" d="M12 30l36-8M14 40l33-8"/></g></svg>`;
 
 function renderGame() {
   const s = G.state;
@@ -988,6 +1052,7 @@ function renderGame() {
   if (rk !== G.rk) {
     const firstDraw = G.rkTok !== G.token;
     G.rk = rk; G.rkTok = G.token;
+    if (!firstDraw) G.myCall = false;
     if (rk && !firstDraw) { if (reduceMotion()) G.slam = rk; else startCount(rk); }
   }
   const counting = !!(G.count && G.count.rk === rk);
@@ -1013,7 +1078,8 @@ function renderGame() {
       <div class="who">${label}</div>
     </div>`;
   const top = showPicks && L.kind === "ball" ? MILESTONES.find((m) => (L.ms || []).includes(m)) : null;
-  const stamp = top ? `<div class="stamp ${slam ? "in" : ""}" role="status">${STAMPS[top][0]}${STAMPS[top][1] ? `<small>${STAMPS[top][1]}</small>` : ""}</div>` : "";
+  const sub = top === "calledit" ? `${L.batter === me ? esc(s.names[opp]) : "you"} called it` : top ? STAMPS[top][1] : "";
+  const stamp = top ? `<div class="stamp ${slam ? "in" : ""}" role="status">${STAMPS[top][0]}${sub ? `<small>${sub}</small>` : ""}</div>` : "";
   const arena = `
     <div class="arena ${arenaCls}" aria-live="polite">
       ${handBox("mine", showPicks ? L.picks[me] : null, "you")}
@@ -1023,6 +1089,8 @@ function renderGame() {
     </div>`;
 
   const call = counting ? { text: `<span class="cnt">${COUNT_WORDS[G.count.step]}</span>`, cls: "counting" } : callHtml(s);
+  if (!counting && L && L.kind === "ball" && L.called && !L.out)
+    call.text += ` <span class="missed">${L.batter === me ? `${esc(s.names[opp])}'s wicket call missed!` : "Your wicket call missed."}</span>`;
   const lock = offline || counting || (G.mode === "guest" && G.waitId) ? "disabled" : "";
   let prompt = "", controls = "";
 
@@ -1046,7 +1114,7 @@ function renderGame() {
   } else if (throwing || (counting && s.phase === "toss-choice")) {
     if (s.phase === "toss-throw") prompt = `${s.caller === me ? "You" : esc(s.names[opp])} called ${s.call}. Throw for the toss.`;
     else if (s.phase === "play") prompt = s.batting === me ? "You're batting. Throw your shot." : "You're bowling. Guess their number.";
-    if (myPicked && throwing) prompt = `Waiting for ${esc(s.names[opp])} to throw…`;
+    if (myPicked && throwing) prompt = `Waiting for ${esc(s.names[opp])} to throw…${G.myCall ? " You called a wicket." : ""}`;
     if (offline || counting) prompt = "";
     const ban = banned(s, me);
     const nums = [];
@@ -1057,6 +1125,12 @@ function renderGame() {
       return `<button class="finger ${n === ban ? "banned" : ""}" data-a="pick" data-v="${n}" ${off ? "disabled" : ""}${why} aria-label="Throw ${n}${n === 0 ? ", fist" : ""}${n === ban ? ", not allowed: three in a row" : ""}">${handSVG(n)}<span>${n}</span></button>`;
     }).join("")}</div>`;
     if (ban != null && !myPicked && !counting) controls += `<p class="pencil rule-note">You can't throw ${ban} a third time in a row.</p>`;
+    // "Bola tha na": the bowler may secretly call a wicket with their throw.
+    if (s.phase === "play" && s.batting === opp && !myPicked && !counting && !offline && s.calls[me] > 0)
+      controls += `<p class="callit-row"><button class="callit ${G.callArmed ? "on" : ""}" data-a="callit" aria-pressed="${G.callArmed}">${G.callArmed ? "Wicket called! Now throw." : `Call a wicket this ball (${s.calls[me]} left)`}</button></p>`;
+    // Friend taking too long? Hurry them up.
+    if (myPicked && !oppPicked && throwing && G.nudgeLvl && G.mode !== "cpu" && !offline && !counting)
+      controls += `<p class="nudge-row"><button class="pen nudge" data-a="nudge" data-v="${G.nudgeLvl}">${G.nudgeLvl === 2 ? "Darr gaya?" : "Jaldi kar!"}</button></p>`;
   } else if (s.phase === "toss-choice") {
     if (s.tossWinner === me) {
       prompt = "Bat or bowl first?";
@@ -1074,13 +1148,20 @@ function renderGame() {
   }
 
   const canTease = (G.mode === "cpu" || (!offline && !G.oppLeft && G.conn && G.conn.open));
-  const teases = !canTease ? "" : G.teaseOpen
-    ? `<div class="teases" role="group" aria-label="Say something to ${esc(s.names[opp])}">${TEASES.map((t, i) => `<button class="tease" data-a="tease" data-v="${i}">${t}</button>`).join("")}<button class="text say" data-a="say" aria-expanded="true">close</button></div>`
-    : `<div class="teases"><button class="text say" data-a="say" aria-expanded="false">Say something to ${esc(s.names[opp])}</button></div>`;
+  let teases = "";
+  if (canTease && G.teaseOpen) {
+    const bluff = view.phase === "play" ? `<p class="bluff"><span class="pencil">Bluff:</span> Main ${[...Array(7 - lowest(s)).keys()].map((k) => k + lowest(s)).map((n) => `<button class="bluffn" data-a="bluff" data-v="${n}" aria-label="Say you'll throw ${n}">${n}</button>`).join("")} daalunga!</p>` : "";
+    teases = `<div class="teases open" role="group" aria-label="Say something to ${esc(s.names[opp])}">
+      <p class="lines-row">${teaseSet(view).map((k) => `<button class="tease" data-a="tease" data-v="${k}">${PHRASES[k]}</button>`).join("")}</p>
+      ${bluff}
+      <p><button class="text paper" data-a="paper">Throw a paper ball</button> <button class="text say" data-a="say" aria-expanded="true">close</button></p></div>`;
+  } else if (canTease) teases = `<div class="teases"><button class="text say" data-a="say" aria-expanded="false">Say something to ${esc(s.names[opp])}</button></div>`;
   // The full house rules, under the play area rather than crowding the header.
   const r = s.rules, extra = r.overs || r.zero || r.norepeat || G.mode === "cpu";
   const rulesLine = extra ? `<p class="pencil rules-line">House rules: ${rulesText(s)}.${G.mode === "cpu" ? ` Computer: ${G.cpuLevel}.` : ""}</p>` : "";
 
+  const si = document.getElementById("sledge");
+  const keep = si ? { v: si.value, f: document.activeElement === si, c: si.selectionStart } : null;
   $app.innerHTML = `
     <div class="gamehead">
       <h1 class="small">Hand Cricket</h1>
@@ -1098,6 +1179,25 @@ function renderGame() {
     ${teases}
     ${rulesLine}
     ${sheetHtml(view)}`;
+  const ns = keep && document.getElementById("sledge");
+  if (ns) { ns.value = keep.v; if (keep.f) { ns.focus(); try { ns.setSelectionRange(keep.c, keep.c); } catch {} } }
+}
+
+// The teases on offer change with what just happened.
+function teaseSet(s) {
+  const me = G.me, opp = 1 - me, L = s.last;
+  if (s.phase === "over") return s.winner === me ? ["practice", "tata", "hehe", "bas"] : s.winner === -1 ? ["agli", "kyabaat", "aaja"] : ["badla", "tukka", "agli"];
+  if (L && L.kind === "ball") {
+    if (L.out && L.batter === opp) return ["nikal", "pavilion", "tata", "hehe"];
+    if (L.out && L.batter === me) return ["tukka", "agli", "kyabaat"];
+    if (L.runs >= 4 && L.batter === opp) return ["tukka", "dikha", "kyabaat"];
+    if (L.runs >= 4 && L.batter === me) return ["oye", "aaja", "hehe"];
+  }
+  if (s.phase === "play") {
+    if (s.batting === me) return s.innings === 2 ? ["bas", "daal", "bachgaya", "oye"] : ["daal", "bachgaya", "oye", "aaja"];
+    return ["bachke", "aaja", "darr", "hehe"];
+  }
+  return ["oye", "aaja", "hehe", "kyabaat"];
 }
 
 function resultHtml(s, lock) {
@@ -1113,42 +1213,167 @@ function resultHtml(s, lock) {
   }
   const note = G.recNote && G.recNote.mid === s.mid ? G.recNote : null;
   const trophy = w === me ? `<span class="trophy" aria-hidden="true">${DOODLES[3]}</span>` : "";
+  let owes = "";
+  if (note && note.h.w > note.h.l) owes = ` ${esc(note.vs)} owes you ${note.h.w - note.h.l}.`;
+  else if (note && note.h.l > note.h.w) owes = ` You owe ${esc(note.vs)} ${note.h.l - note.h.w}.`;
+  const lost = w === 1 - me;
+  // Punishment lines for the loser, the same on both screens.
+  const pl = punishLine(s);
+  let punish = "";
+  if (pl && lost) punish = `<div class="lines"><p class="pencil">Punishment: write it 10 times.</p>${Array.from({ length: 10 }, (_, k) => `<span class="pline" style="--i:${k}">${esc(pl)}</span>`).join("")}</div>`;
+  else if (pl) punish = `<p class="pencil">${esc(s.names[1 - me])} has to write “${esc(pl)}” 10 times.</p>`;
+  const nk = earnedNicks(s).map((n, i) => (n ? `${i === me ? "you" : esc(s.names[i])} = ${esc(n)}` : null)).filter(Boolean);
+  const nickLine = nk.length ? `<p class="pencil">Nickname for the next match: ${nk.join(", ")}.</p>` : "";
+  // Red pen: the winner writes one line on the loser's page.
+  const sl = G.sledge && G.sledge.mid === s.mid ? G.sledge : null;
+  let sledge = "";
+  if (sl && !sl.mine) sledge = `<p class="redpen">${esc(sl.t)}<small>– ${esc(s.names[1 - me])}</small></p>`;
+  else if (sl) sledge = `<p class="pencil">You wrote on ${esc(s.names[1 - me])}'s page: <span class="redpen-inline">${esc(sl.t)}</span></p>`;
+  else if (w === me && !lock) sledge = `<p class="sledge"><label for="sledge" class="pencil">Write on ${esc(s.names[1 - me])}'s page in red pen:</label>
+      <input id="sledge" type="text" maxlength="40" autocomplete="off" placeholder="Better luck next time!"><button class="pen" data-a="sledge">Write it</button></p>`;
   return `<div class="result">${trophy}<h2 class="${cls}">${head}</h2><p class="pencil">${how}</p>
     ${note && note.newBest ? `<p class="best">Your best score ever: ${s.score[me]}!</p>` : ""}
-    ${note ? `<p class="pencil">Head to head: ${tallyText(note.h, note.vs)}.</p>` : ""}
+    ${note ? `<p class="pencil">Head to head: ${tallyText(note.h, note.vs)}.${owes}</p>` : ""}
+    ${sledge}
     <div class="choices">
-      <button class="ink" data-a="rematch" ${G.oppLeft || lock ? "disabled" : ""}>Play again</button>
+      <button class="ink" data-a="rematch" ${lost ? 'data-v="badla"' : ""} ${G.oppLeft || lock ? "disabled" : ""}>${lost ? "Badla lena hai?" : "Play again"}</button>
       <button class="pen" data-a="card">${navigator.canShare ? "Share scorecard" : "Save scorecard"}</button>
-    </div></div>`;
+    </div>
+    ${nickLine}
+    ${punish}</div>`;
+}
+
+function punishLine(s) {
+  if (s.winner !== 0 && s.winner !== 1) return null;
+  const w = s.names[s.winner], l = 1 - s.winner, L = s.last;
+  const n = L && L.kind === "ball" && L.out && L.batter === l ? L.picks[l] : 6;
+  const lines = [`I will not lose to ${w} again.`, `I will not throw ${n === 0 ? "a fist" : n} again.`, `${w} is the hand cricket king.`, `I will practise before playing ${w}.`];
+  let h = 0;
+  for (const c of String(s.mid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return lines[h % lines.length];
 }
 
 // ----- teases -----
-function tease(i) {
-  if (!(i >= 0 && i < TEASES.length) || Date.now() - (G.lastTease || 0) < 1500) return;
-  G.lastTease = Date.now();
+const online = () => G.mode === "host" || G.mode === "guest";
+const cooled = (k, ms) => { if (Date.now() - (G[k] || 0) < ms) return false; G[k] = Date.now(); return true; };
+const cpuBack = (fn, ms = 1400) => { const tok = G.token; setTimeout(() => { if (tok === G.token) fn(); }, ms); };
+
+function sayPhrase(who, k) { if (PHRASES[k]) showBubble(who, PHRASES[k], ["tease", k]); }
+
+function tease(k, force) {
+  if (!PHRASES[k] || (!cooled("lastTease", 1500) && !force)) return;
   G.teaseOpen = false;
-  showBubble(G.me, i);
-  if (G.mode === "host" || G.mode === "guest") send({ type: "tease", i });
-  else if (G.mode === "cpu" && Math.random() < 0.5) {
-    const tok = G.token, back = [0, 1, 4][Math.floor(Math.random() * 3)];
-    setTimeout(() => { if (tok === G.token) showBubble(1, back); }, 1400);
-  }
+  sayPhrase(G.me, k);
+  if (online()) send({ type: "tease", k });
+  else if (G.mode === "cpu" && Math.random() < 0.5) cpuBack(() => sayPhrase(1, ["oye", "aaja", "hehe", "agli"][Math.floor(Math.random() * 4)]));
 }
 
-function hearTease(who, i) {
-  i = Number(i);
-  if (!Number.isInteger(i) || i < 0 || i >= TEASES.length || Date.now() - (G.lastHeard || 0) < 800) return;
-  G.lastHeard = Date.now();
-  showBubble(who, i);
+function bluff(n) {
+  if (!(n >= lowest(G.state) && n <= 6) || !cooled("lastTease", 1500)) return;
+  G.teaseOpen = false;
+  showBubble(G.me, bluffText(n), ["tease", "bluff" + n]);
+  if (online()) send({ type: "bluff", n });
+  else if (Math.random() < 0.4) cpuBack(() => sayPhrase(1, "hehe"));
 }
 
-function showBubble(who, i) {
-  const id = (G.bubble ? G.bubble.id : 0) + 1, tok = G.token;
-  G.bubble = { who, i, id };
-  Sound.play("tease", i);
+function throwPaper() {
+  if (!cooled("lastPaper", 2000)) return;
+  G.teaseOpen = false; render();
+  paperBall(true);
+  if (online()) send({ type: "paper" });
+  else if (Math.random() < 0.35) cpuBack(() => paperBall(false), 1200);
+}
+
+function paperBall(mine) {
+  const el = document.createElement("div");
+  el.className = "paperball " + (mine ? "away" : "incoming");
+  el.innerHTML = PAPER;
+  document.body.appendChild(el);
+  Sound.play("paper", mine);
+  if (!mine) try { navigator.vibrate && navigator.vibrate(60); } catch {}
+  setTimeout(() => el.remove(), 1500);
+}
+
+function nudge(lvl) {
+  if (!cooled("lastNudge", 3000)) return;
+  const chicken = lvl === 2;
+  showBubble(G.me, chicken ? PHRASES.darr : PHRASES.jaldi, null);
+  send({ type: "nudge", chicken });
+}
+
+function getNudged(who, chicken) {
+  document.body.classList.remove("nudged"); void document.body.offsetWidth;
+  document.body.classList.add("nudged");
+  setTimeout(() => document.body.classList.remove("nudged"), 700);
+  try { navigator.vibrate && navigator.vibrate(chicken ? [120, 80, 120] : 220); } catch {}
+  showBubble(who, chicken ? PHRASES.darr : PHRASES.jaldi, chicken ? ["tease", "darr"] : ["nudge"], chicken);
+}
+
+function writeSledge() {
+  const el = document.getElementById("sledge"), s = G.state;
+  const t = cleanLine(el && el.value);
+  if (!t || !s || s.phase !== "over") { el && el.focus(); return; }
+  G.sledge = { mid: s.mid, t, mine: true };
+  if (online()) send({ type: "sledge", mid: s.mid, t });
+  Sound.play("click");
   render();
-  setTimeout(() => { if (G.token === tok && G.bubble && G.bubble.id === id) { G.bubble = null; render(); } }, 2600);
 }
+const cleanLine = (t) => String(t || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+
+// Teases, bluffs, paper balls, nudges and red-pen lines from the other player.
+function hearFun(who, d) {
+  const quick = () => cooled("lastHeard", 700);
+  if (d.type === "tease") {
+    const k = typeof d.k === "string" ? d.k : OLD_TEASES[Number(d.i)];
+    if (PHRASES[k] && quick()) sayPhrase(who, k);
+  } else if (d.type === "bluff") {
+    const n = Number(d.n);
+    if (Number.isInteger(n) && n >= 0 && n <= 6 && quick()) showBubble(who, bluffText(n), ["tease", "bluff" + n]);
+  } else if (d.type === "paper") { if (quick()) paperBall(false); }
+  else if (d.type === "nudge") { if (cooled("lastNudged", 1500)) getNudged(who, d.chicken === true); }
+  else if (d.type === "sledge") {
+    const t = cleanLine(d.t), s = G.state;
+    if (t && s && s.phase === "over" && d.mid === s.mid && s.winner === who && !(G.sledge && G.sledge.mid === s.mid)) {
+      G.sledge = { mid: s.mid, t, mine: false };
+      Sound.play("click");
+      render();
+    }
+  } else return false;
+  return true;
+}
+
+function showBubble(who, text, snd, chicken = false) {
+  const id = (G.bubble ? G.bubble.id : 0) + 1, tok = G.token;
+  G.bubble = { who, text, id, chicken };
+  if (snd) Sound.play(...snd);
+  render();
+  setTimeout(() => { if (G.token === tok && G.bubble && G.bubble.id === id) { G.bubble = null; render(); } }, chicken ? 3200 : 2600);
+}
+
+// Waiting on the other player: offer a nudge (online), or the computer nudges you.
+setInterval(() => {
+  const s = G.state;
+  if (G.screen !== "game" || !s || document.getElementById("teacher")) return;
+  const me = G.me, opp = 1 - me;
+  const throwing = s.phase === "toss-throw" || s.phase === "play";
+  const myPicked = G.mode === "guest" ? (!!s.picks[me] || G.pending != null) : s.picks[me] != null;
+  const oppPicked = !!s.picks[opp];
+  const key = `${G.token}|${s.seq}|${myPicked}|${oppPicked}|${!!G.count}`;
+  if (key !== G.waitKey) {
+    G.waitKey = key; G.waitAt = Date.now(); G.cpuNudged = 0;
+    if (G.nudgeLvl) { G.nudgeLvl = 0; render(); }
+    return;
+  }
+  if (!throwing || G.count) return;
+  const t = (Date.now() - G.waitAt) / 1000;
+  if (G.mode !== "cpu" && myPicked && !oppPicked) {
+    const lvl = t > 12 ? 2 : t > 5 ? 1 : 0;
+    if (lvl !== G.nudgeLvl) { G.nudgeLvl = lvl; render(); }
+  } else if (G.mode === "cpu" && !myPicked && !G.confirmLeave) {
+    if (t > 7 && G.cpuNudged === 0) { G.cpuNudged = 1; getNudged(1, false); }
+    else if (t > 16 && G.cpuNudged === 1) { G.cpuNudged = 2; getNudged(1, true); }
+  }
+}, 1000);
 
 // ----- scorecard picture -----
 function cardLine(s) {
@@ -1205,7 +1430,7 @@ async function drawCard(s) {
   const order = s.batting == null ? [0, 1] : [1 - s.batting, s.batting];
   let row = Math.round((y + 10) / L) + 2;
   for (const i of order) {
-    text(`${s.names[i]} batting`, M, row * L - 12, { size: 38, bold: true });
+    text(`${s.names[i]}${s.nick && s.nick[i] ? ` “${s.nick[i]}”` : ""} batting`, M, row * L - 12, { size: 38, bold: true });
     text(`${s.score[i]}`, W - 170, row * L - 12, { size: 52, bold: true, align: "right" });
     text(`/${s.outs[i]}`, W - 166, row * L - 12, { size: 52, bold: true, color: red });
     row++;
@@ -1229,7 +1454,16 @@ async function drawCard(s) {
     row++;
   }
   // Fill the rest of the page: the match's milestone stamps and a trophy for the winner.
-  const bandTop = row * L - 20, bandBottom = H - 140, room = bandBottom - bandTop;
+  // Bottom of the page: the loser's punishment lines and new nicknames.
+  const pl = punishLine(s), nk = earnedNicks(s).map((n, i) => (n ? `${s.names[i]} = ${n}` : null)).filter(Boolean);
+  const extraRows = (pl ? 3 : 0) + (nk.length ? 1 : 0);
+  let er = Math.floor((H - 90) / L) - extraRows;
+  if (pl) {
+    text(`Punishment for ${s.names[1 - s.winner]}:`, M, er * L - 12, { size: 30, bold: true, color: red }); er++;
+    for (let k = 0; k < 2; k++) { text(pl, M, er * L - 12, { size: 32, color: pencil }); er++; }
+  }
+  if (nk.length) text(`New nickname: ${nk.join(", ")}`, M, er * L - 12, { size: 30, color: ink });
+  const bandTop = row * L - 20, bandBottom = H - 140 - extraRows * L, room = bandBottom - bandTop;
   const stamps = matchStamps(s);
   if (room > 110) {
     const tScale = Math.min(3.2, (room - 30) / 66);
@@ -1287,6 +1521,7 @@ function matchStamps(s) {
     if (sixes >= 3) out.push([`${sixes} sixes`, s.names[i]]);
   }
   if (s.last && (s.last.ms || []).includes("lastball")) out.push(["Last ball!", "what a finish"]);
+  for (const i of [0, 1]) for (let k = 0; k < ((s.called && s.called[i]) || 0); k++) out.unshift(["Bola tha na!", s.names[i]]);
   // The same stamp for the same player once, with a count: "Anda! ×3".
   const merged = [];
   for (const [word, who] of out) {
@@ -1374,6 +1609,10 @@ function playSounds(s) {
   if (!changed) { if (oppNow) Sound.play("click"); return; }
   const ms = L && L.kind === "ball" ? MILESTONES.find((m) => (L.ms || []).includes(m)) : null;
   if (s.phase === "over" && L && L.kind === "ball") {
+    if (G.mode === "cpu" && s.winner === 1) {
+      const mid = s.mid;
+      cpuBack(() => { if (G.state && G.state.mid === mid && !G.sledge) { G.sledge = { mid, t: CPU_SLEDGES[Math.floor(Math.random() * CPU_SLEDGES.length)], mine: false }; render(); } }, 3200);
+    }
     if (L.out) Sound.play("out"); else Sound.play("runs", L.runs);
     const close = ms === "lastball";
     if (close) Sound.play("milestone", "lastball", 0.5);
@@ -1412,11 +1651,21 @@ $app.addEventListener("click", (e) => {
     case "share": return shareInvite(b);
     case "copy": return copyText(b.dataset.link, b);
     case "call": return act({ type: "call", choice: v });
-    case "pick": Sound.play("throw"); return act({ type: "pick", n: parseInt(v, 10) });
+    case "pick": {
+      Sound.play("throw");
+      const call = G.callArmed && G.state && G.state.phase === "play" && G.state.batting !== G.me;
+      G.myCall = !!call; G.callArmed = false;
+      return act(call ? { type: "pick", n: parseInt(v, 10), call: true } : { type: "pick", n: parseInt(v, 10) });
+    }
+    case "callit": G.callArmed = !G.callArmed; Sound.play("click"); render(); return $app.querySelector('[data-a="callit"]')?.focus();
+    case "nudge": return nudge(parseInt(v, 10));
+    case "bluff": return bluff(parseInt(v, 10));
+    case "paper": return throwPaper();
+    case "sledge": return writeSledge();
     case "mute": Sound.cycle(); return render();
     case "choose": return act({ type: "choose", bat: v === "bat" });
-    case "rematch": return act({ type: "rematch" });
-    case "tease": return tease(parseInt(v, 10));
+    case "rematch": if (v === "badla") tease("badla", true); return act({ type: "rematch" });
+    case "tease": return tease(v);
     case "say": G.teaseOpen = !G.teaseOpen; render(); return $app.querySelector(G.teaseOpen ? ".tease" : ".say")?.focus();
     case "teacher": return toggleTeacher(true);
     case "card": return shareCard(b);
@@ -1443,6 +1692,7 @@ $app.addEventListener("input", (e) => {
 $app.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.id === "code") joinRoom();
   if (e.key === "Enter" && e.target.id === "name" && urlRoom) joinRoom(urlRoom);
+  if (e.key === "Enter" && e.target.id === "sledge") writeSledge();
 });
 
 document.addEventListener("keydown", (e) => {
