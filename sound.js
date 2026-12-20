@@ -120,7 +120,8 @@ const Sound = (() => {
     const pick = pickVoice();
     if (!pick) return;
     const opts = LINES[what][pick.lang];
-    const text = opts[Math.floor(Math.random() * opts.length)];
+    // Some voices read punctuation aloud ("exclamation point"), so speak the words only.
+    const text = opts[Math.floor(Math.random() * opts.length)].replace(/[!?.,،۔]/g, " ").replace(/\s+/g, " ").trim();
     setTimeout(() => {
       if (mode !== "desi") return;
       try {
