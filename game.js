@@ -218,7 +218,7 @@ function newToken() {
   clearTimeout(G.rcTimer); clearTimeout(G.joinTimer);
   G.cpuBusy = false; G.confirmLeave = false; G.reconnecting = false; G.tries = 0;
   G.waitId = 0; G.pending = null; G.actId = 0; G.lastAck = 0; G.hostReady = false; G.resuming = false;
-  G.count = null; G.slam = null; G.shown = null; G.bubble = null;
+  G.count = null; G.slam = null; G.shown = null; G.bubble = null; G.teaseOpen = false;
   return G.token;
 }
 
@@ -1074,12 +1074,17 @@ function renderGame() {
   }
 
   const canTease = (G.mode === "cpu" || (!offline && !G.oppLeft && G.conn && G.conn.open));
-  const teases = canTease ? `<div class="teases" role="group" aria-label="Say something to ${esc(s.names[opp])}"><span class="pencil">Say:</span>${TEASES.map((t, i) => `<button class="tease" data-a="tease" data-v="${i}">${t}</button>`).join("")}</div>` : "";
+  const teases = !canTease ? "" : G.teaseOpen
+    ? `<div class="teases" role="group" aria-label="Say something to ${esc(s.names[opp])}">${TEASES.map((t, i) => `<button class="tease" data-a="tease" data-v="${i}">${t}</button>`).join("")}<button class="text say" data-a="say" aria-expanded="true">close</button></div>`
+    : `<div class="teases"><button class="text say" data-a="say" aria-expanded="false">Say something to ${esc(s.names[opp])}</button></div>`;
+  // The full house rules, under the play area rather than crowding the header.
+  const r = s.rules, extra = r.overs || r.zero || r.norepeat || G.mode === "cpu";
+  const rulesLine = extra ? `<p class="pencil rules-line">House rules: ${rulesText(s)}.${G.mode === "cpu" ? ` Computer: ${G.cpuLevel}.` : ""}</p>` : "";
 
   $app.innerHTML = `
     <div class="gamehead">
       <h1 class="small">Hand Cricket</h1>
-      <span class="pencil">${G.mode === "cpu" ? `vs computer (${G.cpuLevel})` : `room ${esc(G.code)}`}, ${rulesText(s)}</span>
+      <span class="pencil">${G.mode === "cpu" ? "vs computer" : `room ${esc(G.code)}`}, ${plural(s.wickets, "wicket")}</span>
       <span class="tools">${muteHtml()}<button class="text" data-a="teacher" title="Hide the game behind a maths page">Teacher!</button><button class="leave" data-a="leave">Leave</button></span>
     </div>
     ${G.confirmLeave ? `<div class="confirm" role="alertdialog" aria-label="Leave this match?"><p>Leave this match? ${G.mode === "cpu" ? "The score will be lost." : "Your friend's game ends too."}</p>
@@ -1091,6 +1096,7 @@ function renderGame() {
     <p class="prompt">${prompt}</p>
     ${controls}
     ${teases}
+    ${rulesLine}
     ${sheetHtml(view)}`;
 }
 
@@ -1120,6 +1126,7 @@ function resultHtml(s, lock) {
 function tease(i) {
   if (!(i >= 0 && i < TEASES.length) || Date.now() - (G.lastTease || 0) < 1500) return;
   G.lastTease = Date.now();
+  G.teaseOpen = false;
   showBubble(G.me, i);
   if (G.mode === "host" || G.mode === "guest") send({ type: "tease", i });
   else if (G.mode === "cpu" && Math.random() < 0.5) {
@@ -1146,6 +1153,7 @@ function showBubble(who, i) {
 // ----- scorecard picture -----
 function cardLine(s) {
   const w = s.winner;
+  if (w !== -1 && w !== 0 && w !== 1) return `${s.names[0]} vs ${s.names[1]} at hand cricket`;
   if (w === -1) return `${s.names[0]} and ${s.names[1]} tied at hand cricket!`;
   const l = 1 - w, margin = s.score[w] - s.score[l], left = s.wickets - s.outs[w];
   return `${s.names[w]} beat ${s.names[l]} at hand cricket by ${s.last.end === "chased" ? plural(left, "wicket") : plural(margin, "run")}!`;
@@ -1220,8 +1228,72 @@ async function drawCard(s) {
     }
     row++;
   }
+  // Fill the rest of the page: the match's milestone stamps and a trophy for the winner.
+  const bandTop = row * L - 20, bandBottom = H - 140, room = bandBottom - bandTop;
+  const stamps = matchStamps(s);
+  if (room > 110) {
+    const tScale = Math.min(3.2, (room - 30) / 66);
+    let tx = W - 110;
+    if ((s.winner === 0 || s.winner === 1) && tScale > 1.2) {
+      const d = DOODLES[3].match(/d="([^"]+)"/)[1];
+      g.save();
+      g.translate(W - 120 - 44 * tScale, bandBottom - 66 * tScale - 30);
+      g.scale(tScale, tScale);
+      g.strokeStyle = ink; g.lineWidth = 2.4 / tScale * 1.6; g.lineJoin = "round"; g.lineCap = "round";
+      g.stroke(new Path2D(d));
+      g.restore();
+      text(s.names[s.winner], W - 120 - 22 * tScale, bandBottom - 8, { size: 30, bold: true, align: "center" });
+      tx = W - 160 - 44 * tScale;
+    }
+    let sx = M + 10, sy = bandTop + 70;
+    stamps.slice(0, 6).forEach(([word, who]) => {
+      g.font = "700 40px Kalam, cursive";
+      const w = Math.max(g.measureText(word).width, 120) + 40;
+      if (sx + w > tx) { sx = M + 10; sy += 120; }
+      if (sy > bandBottom - 20) return;
+      g.save();
+      g.translate(sx + w / 2, sy); g.rotate(-0.13 + (sx % 3) * 0.04);
+      g.strokeStyle = red; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(0, 4, w / 2, 46, 0, 0, Math.PI * 2); g.stroke();
+      text(word, 0, 6, { size: 40, bold: true, color: red, align: "center" });
+      text(who, 0, 36, { size: 22, color: red, align: "center" });
+      g.restore();
+      sx += w + 30;
+    });
+  }
   text("Play me at hand-cricket-school.vercel.app", M, H - 90, { size: 32, color: pencil });
   return new Promise((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error("no image"))), "image/png"));
+}
+
+// Milestones across the whole match, worked out from the scoresheet.
+function matchStamps(s) {
+  const out = [];
+  for (const i of [0, 1]) {
+    let since = 0, total = 0, run = 0;
+    for (const b of s.logs[i]) {
+      if (b === "W") {
+        run++;
+        if (since === 0) out.push(["Anda!", s.names[i]]);
+        if (run === 3) out.push(["Hat-trick!", s.names[1 - i]]);
+        since = 0;
+      } else {
+        run = 0;
+        const before = total; total += +b; since += +b;
+        if (Math.floor(total / 100) > Math.floor(before / 100)) out.push(["Century!", s.names[i]]);
+        else if (Math.floor(total / 50) > Math.floor(before / 50)) out.push(["Fifty!", s.names[i]]);
+      }
+    }
+    const sixes = s.logs[i].filter((b) => b === "6").length;
+    if (sixes >= 3) out.push([`${sixes} sixes`, s.names[i]]);
+  }
+  if (s.last && (s.last.ms || []).includes("lastball")) out.push(["Last ball!", "what a finish"]);
+  // The same stamp for the same player once, with a count: "Anda! ×3".
+  const merged = [];
+  for (const [word, who] of out) {
+    const m = merged.find((x) => x[0] === word && x[1] === who);
+    if (m) m[2]++; else merged.push([word, who, 1]);
+  }
+  return merged.map(([word, who, n]) => [n > 1 ? `${word} ×${n}` : word, who]);
 }
 
 async function shareCard(btn) {
@@ -1345,6 +1417,7 @@ $app.addEventListener("click", (e) => {
     case "choose": return act({ type: "choose", bat: v === "bat" });
     case "rematch": return act({ type: "rematch" });
     case "tease": return tease(parseInt(v, 10));
+    case "say": G.teaseOpen = !G.teaseOpen; render(); return $app.querySelector(G.teaseOpen ? ".tease" : ".say")?.focus();
     case "teacher": return toggleTeacher(true);
     case "card": return shareCard(b);
   }
