@@ -1,0 +1,25 @@
+/* Zero Kaata: a hand-drawn # in ballpoint, zeros in blue, crosses in red, the winning row cut through. */
+.zero-board { display: block; width: 100%; max-width: min(380px, calc(100vh - 300px)); min-width: 250px; margin: 0 auto; overflow: visible; }
+.zero-board .grid { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; filter: url(#wobl); }
+.zero-board .mark, .zero-board .ghost, .zero-board .pendingmark { fill: none; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
+.zero-board .mark { filter: url(#wobl); }
+.zero-board .mark.fresh { stroke-dasharray: 1; animation: draw .32s ease-out; }
+.zero-board .pendingmark { stroke-width: 4; stroke-dasharray: .04 .06; opacity: .55; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.zero-board .cell { cursor: pointer; outline: none; }
+.zero-board .cell .hit { fill: transparent; }
+.zero-board .cell .ghost { opacity: 0; stroke-width: 4; }
+.zero-board .cell:hover .ghost { opacity: .3; }
+.zero-board .cell:focus-visible .hit { fill: rgba(255, 225, 77, .45); }
+.zero-board .cell:focus-visible .ghost { opacity: .45; }
+.zero-board .strike { stroke-width: 7; stroke-linecap: round; opacity: .92; stroke-dasharray: 1; animation: draw .45s .3s ease-out backwards; }
+.dots-team .sym { width: 1.05em; height: 1.05em; margin-left: 5px; vertical-align: -.15em; overflow: visible; }
+.dots-team .sym path { fill: none; stroke-width: 9; stroke-linecap: round; }
+.draws { text-align: center; font-size: 17px; }
+
+.zero-demo { width: 150px; margin-top: var(--l); }
+.zero-demo .zero-board { max-width: 150px; min-width: 0; margin: 0; }
+.zero-demo .strike { animation-delay: .6s; }
+
+@media (max-width: 520px) { .zero-board { max-width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .zero-board .mark.fresh, .zero-board .strike { animation: none; } }

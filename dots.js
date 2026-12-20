@@ -660,7 +660,7 @@ function renderHome() {
     <p class="pencil">Tip: don't draw the third side of a box. Your friend will close it.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>. <a class="contents" href="./">All games</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="zero.html">Zero Kaata</a>. <a class="contents" href="./">All games</a></p>`;
 }
 
 function renderLobby() {

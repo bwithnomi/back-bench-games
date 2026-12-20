@@ -9,6 +9,9 @@
 .toc-dots { width: 70px; height: 70px; }
 .toc-dots .ln path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
 .toc-dots .dt circle { fill: var(--ink); }
+.toc-zero { width: 70px; height: 70px; }
+.toc-zero path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.toc-zero .gr { stroke: var(--ink); stroke-width: 2.5; }
 .toc-dots text { font: 700 22px "Kalam", cursive; fill: #16307e; text-anchor: middle; }
 .toc-line { display: flex; align-items: baseline; gap: 8px; }
 .toc-name { font-weight: 700; font-size: 28px; line-height: calc(var(--l) * 1.5); white-space: nowrap; }
@@ -19,6 +22,6 @@
 @media (max-width: 520px) {
   .toc a { grid-template-columns: 58px 1fr; column-gap: 12px; }
   .toc-hand { height: 60px; }
-  .toc-dots { width: 50px; height: 50px; }
+  .toc-dots, .toc-zero { width: 50px; height: 50px; }
   .toc-name { font-size: 23px; }
 }

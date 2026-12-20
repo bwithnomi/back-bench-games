@@ -1,6 +1,6 @@
 # Back Bench
 
-The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`) and **Dots and Boxes** (`dots.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
+The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`) and **Zero Kaata** (`zero.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
 
 ## Hand Cricket
 
@@ -45,3 +45,7 @@ Import this repository on [Vercel](https://vercel.com/new) and deploy with the d
 ## Dots and Boxes
 
 A second game in the same notebook, at `dots.html`: take turns joining two dots; close a box, write your initial in it and go again. Board 3×3, 4×4 or 5×5. Play a friend online (same free relays and rooms), pass the phone, or play the computer (easy or sneaky).
+
+## Zero Kaata
+
+Noughts and crosses, at `zero.html`: zeros in blue, crosses in red, and three in a row gets cut with a line. Play a friend online, pass the phone, or the computer (easy, or sneaky: plays properly but slips now and then). The other player starts the next game, and the score carries across games.
