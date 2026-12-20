@@ -157,6 +157,12 @@ button:focus-visible, .finger:focus-visible { outline: 2px dashed var(--ink); ou
 .result h2.win { color: var(--ink); }
 .result h2.lose { color: var(--red); }
 .notice { text-align: center; color: var(--red); }
+.notice .text { color: var(--red); font-size: inherit; }
+.confirm { text-align: center; background: rgba(255, 225, 77, .35); }
+.confirm p { font-weight: 700; }
+.invited { color: var(--ink); margin-top: var(--l); }
+.invited strong { color: var(--red); letter-spacing: .08em; }
+.row { display: flex; flex-wrap: wrap; }
 
 /* ---------- scoresheet ---------- */
 .over { position: relative; display: grid; grid-template-columns: repeat(6, 40px) auto; height: var(--l); }
