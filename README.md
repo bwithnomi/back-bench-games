@@ -9,7 +9,7 @@ The classroom game, in the browser. Throw a number from 1 to 6 at the same time 
 
 ## How it works
 
-It's a static site: `index.html`, `style.css` and `game.js`, with no build step and no backend. Online games connect the two browsers directly over WebRTC using [PeerJS](https://peerjs.com/). The free public PeerJS server is only used to introduce the players. The room creator's browser runs the match and keeps each player's throw hidden until both have thrown.
+It's a static site: `index.html`, `style.css` and `game.js`, with no build step and no backend. Online games pass their messages through two free public MQTT relays ([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) and [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/)) over secure WebSockets (see `relay.js`), so players on any two networks can connect. Messages go through both relays at once, so the game keeps working if one is down. They carry only the moves and the names players type. The room creator's browser runs the match and keeps each player's throw hidden until both have thrown.
 
 ## Run locally
 

@@ -1,4 +1,4 @@
-// Hand Cricket — play vs computer, or online with a friend (peer-to-peer via PeerJS).
+// Hand Cricket — play vs computer, or online with a friend (through free public relays, see relay.js).
 // Rules: both players throw 1–6 at the same time. Same number = batter OUT.
 // Different = batter scores the number they threw. 👍 thumb = 6, like in school.
 
@@ -169,7 +169,8 @@ function act(a) {
     if (!G.conn || !G.conn.open || G.waitId) return; // one action at a time
     G.waitId = ++G.actId;
     if (a.type === "pick") G.pending = a.n;
-    try { G.conn.send({ type: "action", a, id: G.waitId }); } catch { G.waitId = 0; G.pending = null; }
+    G.lastActMsg = { type: "action", a, id: G.waitId };
+    try { G.conn.send(G.lastActMsg); } catch { G.waitId = 0; G.pending = null; }
     render();
   } else {
     hostApply(G.me, a);
@@ -223,7 +224,7 @@ function startCpu(state) {
   cpuTurn();
 }
 
-// ---------------- Online (PeerJS, free public broker, no server of our own) ----------------
+// ---------------- Online (free public relays via relay.js, no server of our own) ----------------
 
 function genCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -321,7 +322,9 @@ function onHostConnection(conn, tok) {
     if (G.oppLeft) { G.oppLeft = false; render(); }
     if (d.type === "ping") send({ type: "pong" });
     else if (d.type === "action" && d.a && typeof d.a === "object") {
-      G.lastAck = Number(d.id) || 0;
+      const id = Number(d.id) || 0;
+      if (id && id <= G.lastAck) { broadcast(); return; } // a re-sent copy we already handled
+      G.lastAck = id;
       if (!hostApply(1, d.a)) broadcast(); // refused: still answer, so the friend's screen unlocks
     }
   });
@@ -476,6 +479,8 @@ function cleanState(s) {
 setInterval(() => {
   if ((G.mode !== "host" && G.mode !== "guest") || !G.conn || !G.conn.open) return;
   send({ type: "ping" });
+  // A throw still unanswered after a few seconds may have been lost on the way: send it again.
+  if (G.mode === "guest" && G.waitId && G.lastActMsg && G.lastActMsg.id === G.waitId) send(G.lastActMsg);
   if (Date.now() - G.lastSeen > 15000) {
     if (G.mode === "host") { if (!G.oppLeft) { G.oppLeft = true; render(); } }
     else guestLost();
