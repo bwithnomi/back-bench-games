@@ -1,7 +1,7 @@
 {
-  "name": "Hand Cricket",
-  "short_name": "Hand Cricket",
-  "description": "The classroom hand cricket game. Play a friend online or the computer.",
+  "name": "Back Bench",
+  "short_name": "Back Bench",
+  "description": "The games we played on the back bench: Hand Cricket and Dots and Boxes.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

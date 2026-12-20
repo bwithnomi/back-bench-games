@@ -565,7 +565,7 @@ function boardSVG(s, opts = {}) {
       } else if (opts.live) {
         slots += `<g class="slot" data-a="line" data-k="${k}" data-i="${i}" role="button" tabindex="0" aria-label="${label(k, i)}">` +
           `<line class="ghost" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PEN[opts.mine]}"/>` +
-          `<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/></g>`;
+          `<line class="hit" x1="${x1 + (x2 > x1 ? 9 : 0)}" y1="${y1 + (y2 > y1 ? 9 : 0)}" x2="${x2 - (x2 > x1 ? 9 : 0)}" y2="${y2 - (y2 > y1 ? 9 : 0)}"/></g>`;
       }
     }
   }
@@ -594,6 +594,7 @@ function demoSVG() {
   const s = newState(["A", "B"], 2, 0);
   s.h = [0, 1, -1, 0, -1, 1]; s.v = [1, 0, -1, 0, 1, 1];
   s.box = [-1, 1, -1, -1]; s.score = [0, 1];
+  s.last = { k: "v", i: 2, p: 1, made: 1 };
   return boardSVG(s);
 }
 
@@ -659,7 +660,7 @@ function renderHome() {
     <p class="pencil">Tip: don't draw the third side of a box. Your friend will close it.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also in this notebook: <a href="./">Hand Cricket</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>. <a class="contents" href="./">All games</a></p>`;
 }
 
 function renderLobby() {
@@ -697,19 +698,21 @@ function renderGame() {
   const scoreRow = [0, 1].map((i) => {
     const name = esc(s.names[i]) + (G.mode !== "here" && i === me ? " (you)" : "");
     const turn = s.phase === "play" && s.turn === i;
-    return `<div class="dots-team" style="color:${PEN[i]}"><span class="name">${turn ? `<mark>${name}</mark>` : name}</span>
-      <span class="score">${s.score[i]}</span></div>`;
+    return `<div class="dots-team p${i}" style="color:${PEN[i]}"><span class="name">${turn ? `<mark>${name}</mark>` : name}</span>
+      <span class="score" aria-label="${s.score[i]} ${s.score[i] === 1 ? "box" : "boxes"}">${s.score[i]}</span></div>`;
   }).join("");
 
-  let call = "", prompt = "";
+  // One line above the board says what just happened and whose turn it is.
+  let call = "";
   const L = s.last;
-  if (s.phase === "play") {
-    if (L && L.made) call = `<span class="hi">${L.made === 2 ? "Two boxes!" : "Box!"}</span> ${G.mode === "here" ? `${esc(s.names[L.p])} goes again.` : L.p === me ? "Go again." : `${esc(s.names[L.p])} goes again.`}`;
-    else if (!L) call = `${G.mode === "here" ? esc(s.names[s.turn]) : s.turn === me ? "You" : esc(s.names[s.turn])} start${G.mode !== "here" && s.turn === me ? "" : "s"}.`;
-    if (G.mode === "here") prompt = `${esc(s.names[s.turn])}'s turn. Tap between two dots.`;
-    else if (offline) prompt = "";
-    else if (s.turn === me) prompt = G.waitId ? "Sending…" : "Your turn. Tap between two dots.";
-    else prompt = G.mode === "cpu" ? "The computer is thinking…" : `${esc(s.names[opp])}'s turn.`;
+  if (s.phase === "play" && !offline) {
+    const yours = G.mode === "here" || s.turn === me;
+    const name = esc(s.names[s.turn]);
+    const box = L && L.made ? `<span class="hi">${L.made === 2 ? "Two boxes!" : "Box!"}</span> ` : "";
+    if (box) call = box + (G.mode === "here" ? `${name} goes again.` : yours ? "Go again." : `${name} goes again.`);
+    else if (G.mode === "here") call = `${name}'s turn.`;
+    else if (yours) call = G.waitId ? "Sending…" : !L ? "You start. Draw a line." : "Your turn.";
+    else call = !L ? `${name} starts.` : G.mode === "cpu" ? "Computer is thinking…" : `${name}'s turn.`;
   }
 
   let notice = "";
@@ -750,9 +753,12 @@ function renderGame() {
     <p class="call" aria-live="polite">${call}</p>
     <div class="board-wrap ${live ? "turn-" + mine : ""}">${boardSVG(s, { live, mine, pending: G.pending })}</div>
     ${bubble}
-    <p class="prompt" aria-live="polite">${prompt}</p>
     ${result}
     ${teases}`;
+  if (s.phase === "over" && G.shownOver !== s.mid) {
+    G.shownOver = s.mid;
+    setTimeout(() => $app.querySelector(".result")?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }), 450);
+  }
 }
 
 // ---------------- Events ----------------

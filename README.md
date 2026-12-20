@@ -1,4 +1,8 @@
-# Hand Cricket
+# Back Bench
+
+The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`) and **Dots and Boxes** (`dots.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
+
+## Hand Cricket
 
 The classroom game, in the browser. Throw a number from 1 to 6 at the same time as your opponent. If the numbers match, the batter is out. If not, the batter scores what they threw. A thumb 👍 is 6.
 

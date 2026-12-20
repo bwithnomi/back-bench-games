@@ -1,0 +1,24 @@
+/* The notebook's contents page: entries in ballpoint with dotted leaders to the page number. */
+.toc { list-style: none; padding: 0; margin: calc(var(--l) / 2) 0 0; max-width: 520px; }
+.toc li + li { margin-top: calc(var(--l) / 2); }
+.toc a { display: grid; grid-template-columns: 84px 1fr; column-gap: 18px; align-items: center; padding: 8px 10px 8px 0; color: var(--ink); text-decoration: none; border-radius: 10px 14px 9px 15px / 14px 9px 15px 10px; }
+.toc a:hover { background: rgba(255, 225, 77, .45); }
+.toc a:focus-visible { outline: 2.5px dashed var(--ink); outline-offset: 3px; }
+.toc-art { display: flex; justify-content: center; }
+.toc-hand { height: 84px; color: var(--ink); }
+.toc-dots { width: 70px; height: 70px; }
+.toc-dots .ln path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.toc-dots .dt circle { fill: var(--ink); }
+.toc-dots text { font: 700 22px "Kalam", cursive; fill: #16307e; text-anchor: middle; }
+.toc-line { display: flex; align-items: baseline; gap: 8px; }
+.toc-name { font-weight: 700; font-size: 28px; line-height: calc(var(--l) * 1.5); white-space: nowrap; }
+.leader { flex: 1; border-bottom: 2.5px dotted var(--pencil); transform: translateY(-6px); min-width: 16px; }
+.toc-page { font-weight: 700; font-size: 24px; color: var(--red); }
+.toc-desc { display: block; font-size: 18px; }
+.foot { margin-top: calc(var(--l) * 2); }
+@media (max-width: 520px) {
+  .toc a { grid-template-columns: 58px 1fr; column-gap: 12px; }
+  .toc-hand { height: 60px; }
+  .toc-dots { width: 50px; height: 50px; }
+  .toc-name { font-size: 23px; }
+}

@@ -1,7 +1,7 @@
 // Saves the game on the phone so it opens offline (playing the computer works without internet).
 // Game files: fetched fresh when online, saved copy when offline. Voice clips and fonts: saved copy first.
-const CACHE = "hand-cricket-v2";
-const SHELL = ["./", "index.html", "style.css", "game.js", "sound.js", "relay.js", "favicon.svg",
+const CACHE = "back-bench-v1";
+const SHELL = ["./", "index.html", "home.css", "cricket.html", "style.css", "game.js", "sound.js", "relay.js", "favicon.svg",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "dots.html", "dots.js", "dots.css"];
 
 self.addEventListener("install", (e) => {
@@ -31,9 +31,10 @@ self.addEventListener("fetch", (e) => {
   }
   // Pages and game files: try the network (so updates arrive at once), fall back to the saved copy.
   // Each page is saved under its own name, without any ?room= code.
-  const key = req.mode === "navigate" ? (url.pathname.endsWith("dots.html") || url.pathname.endsWith("/dots") ? "dots.html" : "index.html") : req;
+  const page = (url.pathname.match(/(dots|cricket)(\.html)?$/) || [])[1];
+  const key = req.mode === "navigate" ? (page ? page + ".html" : "index.html") : req;
   e.respondWith(
-    fetch(req).then((res) => saveCopy(key, res))
+    fetch(req, { cache: "no-cache" }).then((res) => saveCopy(key, res)) // always check for a newer version
       .catch(() => caches.match(key, { ignoreSearch: true }).then((hit) => hit || caches.match("./")))
   );
 });
