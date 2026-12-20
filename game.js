@@ -701,7 +701,7 @@ function inMatch() {
 
 async function shareInvite(btn) {
   const link = btn.dataset.link;
-  const text = `Play hand cricket with me! Room ${G.code}`;
+  const text = `Hand cricket khelega? Room ${G.code}`;
   if (navigator.share) {
     try { await navigator.share({ title: "Hand Cricket", text, url: link }); return; } catch (e) { if (e && e.name === "AbortError") return; }
   }
@@ -751,7 +751,11 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 const overs = (b) => `${Math.floor(b / 6)}.${b % 6}`;
 
 function render() {
-  if (G.screen === "home") return renderHome();
+  if (G.screen === "home") {
+    renderHome();
+    if (!D.played) { D.played = true; setTimeout(() => runDemo(false), 500); }
+    return;
+  }
   if (G.screen === "lobby") return renderLobby();
   if (G.screen === "joining") {
     $app.innerHTML = `
@@ -824,18 +828,21 @@ function renderHome() {
     ${doodlesHtml()}
     <p class="dateline pencil">${todayLine()}</p>
     <h1>Hand Cricket</h1>
-    <p class="lede">Throw a number from 1 to 6. If the bowler throws the same one, you're out.</p>
+    ${demoHtml()}
+    <p class="lede">Both throw 1 to 6 at once. Different numbers, the batter scores. Same number, out!</p>
     ${G.error ? `<p class="err" role="alert">${esc(G.error)}</p>` : ""}
     ${invite ? `<p class="invited">You're invited to room <strong>${esc(invite)}</strong>. Write your name, then join.</p>` : ""}
 
     <div class="line name-line"><label for="name">Name:</label><input type="text" id="name" maxlength="16" value="${esc(savedName())}" placeholder="write your name" autocomplete="nickname"></div>
     ${invite ? `<button class="ink" data-a="join">Join room ${esc(invite)}</button><p class="pencil">Your friend's house rules apply.</p>` : ""}
 
-    <h2>House rules</h2>
-    ${circlePick("wk", "Wickets:", WICKET_OPTIONS, G.wickets)}
-    ${circlePick("ov", "Overs:", OVER_OPTIONS, R.overs, (o) => (o ? o : "no limit"))}
-    ${tickBox("zero", R.zero, "Fist counts as 0. A batter's fist scores the bowler's number.")}
-    ${tickBox("norepeat", R.norepeat, "No throwing the same number three times in a row.")}
+    <details class="rules-box" ${G.rulesOpen ? "open" : ""}>
+      <summary><span class="h">House rules:</span> <span class="sum">${rulesText({ wickets: G.wickets, rules: R })}</span> <span class="chg pencil">${G.rulesOpen ? "done" : "change"}</span></summary>
+      ${circlePick("wk", "Wickets:", WICKET_OPTIONS, G.wickets)}
+      ${circlePick("ov", "Overs:", OVER_OPTIONS, R.overs, (o) => (o ? o : "no limit"))}
+      ${tickBox("zero", R.zero, "Fist counts as 0. A batter's fist scores the bowler's number.")}
+      ${tickBox("norepeat", R.norepeat, "No throwing the same number three times in a row.")}
+    </details>
 
     <h2>Play a friend</h2>
     <p>Start a room and send your friend the link.</p>
@@ -858,10 +865,38 @@ function renderHome() {
       <li>Call odd or even, then both throw. The total decides the toss.</li>
       <li>The toss winner picks bat or bowl.</li>
       <li>Each ball, both throw 1 to 6 at once. Same number and the batter is out.</li>
-      <li>Otherwise the batter scores what they threw. A thumb 👍 is 6.</li>
+      <li>Otherwise the batter scores what they threw. A thumbs up <span class="inline-hand" aria-hidden="true">${handSVG(6)}</span> is 6.</li>
       <li>When the batter runs out of wickets or overs, swap. Beat their score to win.</li>
     </ol>
     <p class="pencil">Press 1 to 6 on your keyboard to throw. If a teacher walks in, tap Teacher! during a match, and tap the page number to come back. ${muteHtml()}</p>`;
+}
+
+// ----- the home page's demo throw: two fists, "Ek, do, teen", then a reveal -----
+const DEMOS = [[4, 2, "4 runs!"], [6, 1, "Six!"], [3, 3, "Out! Both threw 3."], [5, 2, "5 runs!"]];
+const D = { i: 0, step: "rest", played: false, tok: 0 };
+function demoHtml() {
+  const [a, b, line] = DEMOS[D.i];
+  const shown = D.step === "show";
+  const cls = D.step === "rest" ? "" : D.step === "show" ? "reveal" + (a === b ? " out" : "") : "count";
+  const word = D.step.startsWith("c") ? COUNT_WORDS[+D.step.slice(1)] : shown ? `${line} <small class="pencil">tap for another</small>` : "Ek, do, teen…";
+  const hand = (n, who, label) => `<span class="throw ${who}"><span class="mark ${shown ? "" : "fist"}">${handSVG(shown ? n : 0)}${shown ? `<span class="num">${n}</span>` : ""}</span><span class="who">${label}</span></span>`;
+  return `<button class="demo" data-a="demo" aria-label="Show a throw">
+    <span class="arena ${cls}">${hand(a, "mine", "batter")}<span class="vs">vs</span>${hand(b, "them", "bowler")}</span>
+    <span class="demo-line ${shown && a === b ? "out" : ""} ${D.step.startsWith("c") ? "cnt" : ""}" aria-live="polite">${word}</span></button>`;
+}
+function drawDemo() { const el = $app.querySelector(".demo"); if (el) el.outerHTML = demoHtml(); }
+function runDemo(next) {
+  if (next) D.i = (D.i + 1) % DEMOS.length;
+  const tok = ++D.tok;
+  if (reduceMotion()) { D.step = "show"; return drawDemo(); }
+  const at = (ms, step, snd) => setTimeout(() => {
+    if (tok !== D.tok || G.screen !== "home") return;
+    D.step = step; drawDemo();
+    if (snd) Sound.play(...snd);
+  }, ms);
+  at(0, "c0", next && ["tick", 0]); at(300, "c1", next && ["tick", 1]); at(600, "c2", next && ["tick", 2]);
+  const [a, b] = DEMOS[D.i];
+  at(900, "show", next && (a === b ? ["out"] : a >= 4 ? ["boundary", a === 6] : ["runs", a]));
 }
 
 function muteHtml() {
@@ -919,12 +954,18 @@ function renderLobby() {
   const link = `${location.origin}${location.pathname}?room=${G.code}`;
   $app.innerHTML = `
     <h1 class="small">Hand Cricket</h1>
-    <h2>Send this code to your friend</h2>
+    <h2>Your room code</h2>
     <div class="bigcode" aria-label="Room code ${esc(G.code.split("").join(" "))}">${esc(G.code)}</div>
     <p class="invite">${esc(link)}</p>
     <div class="row">
-      ${navigator.share ? `<button class="ink" data-a="share" data-link="${esc(link)}">Share invite</button>` : ""}
-      <button class="${navigator.share ? "pen" : "ink"}" data-a="copy" data-link="${esc(link)}">Copy invite link</button>
+      <a class="ink wa" href="https://wa.me/?text=${encodeURIComponent(`Hand cricket khelega? Room ${G.code}: ${link}`)}" target="_blank" rel="noopener">Send on WhatsApp</a>
+      ${navigator.share ? `<button class="pen" data-a="share" data-link="${esc(link)}">Share another way</button>` : ""}
+      <button class="pen" data-a="copy" data-link="${esc(link)}">Copy link</button>
+    </div>
+    <div class="arena shake lobby-arena" aria-hidden="true">
+      <div class="throw mine"><span class="mark fist">${handSVG(0)}</span><div class="who">you</div></div>
+      <div class="vs">vs</div>
+      <div class="throw them waiting"><span class="mark">${handSVG(0)}</span><div class="who">your friend?</div></div>
     </div>
     <p class="pencil">House rules: ${rulesText({ wickets: G.wickets, rules: G.rules })}.</p>
     <p class="${G.error ? "err" : "pencil"}" role="status">${G.error ? esc(G.error) : G.hostReady ? "Waiting for your friend to join. Keep this page open." : "Opening the room…"}</p>
@@ -1220,10 +1261,14 @@ function resultHtml(s, lock) {
   // Punishment lines for the loser, the same on both screens.
   const pl = punishLine(s);
   let punish = "";
-  if (pl && lost) punish = `<div class="lines"><p class="pencil">Punishment: write it 10 times.</p>${Array.from({ length: 10 }, (_, k) => `<span class="pline" style="--i:${k}">${esc(pl)}</span>`).join("")}</div>`;
+  if (pl && lost) {
+    // Write the lines once: a re-render carries on from where the pen was, instead of starting over.
+    if (!G.plines || G.plines.mid !== s.mid) G.plines = { mid: s.mid, at: Date.now() };
+    const gone = (Date.now() - G.plines.at) / 1000;
+    punish = `<div class="lines"><p class="pencil">Punishment: write it 10 times.</p>${Array.from({ length: 10 }, (_, k) => `<span class="pline" style="animation-delay:${(k * 0.35 + 0.4 - gone).toFixed(2)}s">${esc(pl)}</span>`).join("")}</div>`;
+  }
   else if (pl) punish = `<p class="pencil">${esc(s.names[1 - me])} has to write “${esc(pl)}” 10 times.</p>`;
-  const nk = earnedNicks(s).map((n, i) => (n ? `${i === me ? "you" : esc(s.names[i])} = ${esc(n)}` : null)).filter(Boolean);
-  const nickLine = nk.length ? `<p class="pencil">Nickname for the next match: ${nk.join(", ")}.</p>` : "";
+  const nickLine = earnedNicks(s).map((n, i) => (n ? `<p class="pencil">${i === me ? "Your" : `${esc(s.names[i])}'s`} nickname next match: <span class="nick-new">${esc(n)}</span></p>` : "")).join("");
   // Red pen: the winner writes one line on the loser's page.
   const sl = G.sledge && G.sledge.mid === s.mid ? G.sledge : null;
   let sledge = "";
@@ -1246,7 +1291,7 @@ function resultHtml(s, lock) {
 function punishLine(s) {
   if (s.winner !== 0 && s.winner !== 1) return null;
   const w = s.names[s.winner], l = 1 - s.winner, L = s.last;
-  const n = L && L.kind === "ball" && L.out && L.batter === l ? L.picks[l] : 6;
+  const n = L && L.kind === "ball" ? L.picks[l] : 6; // the loser's last throw
   const lines = [`I will not lose to ${w} again.`, `I will not throw ${n === 0 ? "a fist" : n} again.`, `${w} is the hand cricket king.`, `I will practise before playing ${w}.`];
   let h = 0;
   for (const c of String(s.mid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -1640,6 +1685,7 @@ $app.addEventListener("click", (e) => {
   const a = b.dataset.a, v = b.dataset.v;
   switch (a) {
     case "cpu": return startCpu();
+    case "demo": return runDemo(true);
     case "create": return createRoom();
     case "join": return joinRoom(b.closest(".join") ? "" : urlRoom);
     case "home": return goHome();
@@ -1681,7 +1727,16 @@ $app.addEventListener("change", (e) => {
   else if (t.name === "lvl") { G.cpuLevel = t.value === "easy" ? "easy" : "sneaky"; store.set("hc-cpu", G.cpuLevel, "localStorage"); return; }
   else return;
   store.set("hc-rules", { ...G.rules, wickets: G.wickets }, "localStorage");
+  const sum = $app.querySelector(".rules-box .sum");
+  if (sum) sum.textContent = rulesText({ wickets: G.wickets, rules: G.rules });
 });
+
+$app.addEventListener("toggle", (e) => {
+  if (!e.target.classList || !e.target.classList.contains("rules-box")) return;
+  G.rulesOpen = e.target.open;
+  const c = e.target.querySelector(".chg");
+  if (c) c.textContent = G.rulesOpen ? "done" : "change";
+}, true);
 
 $app.addEventListener("input", (e) => {
   if (e.target.id !== "code") return;
