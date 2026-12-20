@@ -546,12 +546,14 @@ function connectGuest() {
   G.peer = peer;
   const alive = () => tok === G.token && G.peer === peer;
   clearTimeout(G.joinTimer);
-  G.joinTimer = setTimeout(() => { if (alive() && !(G.conn && G.conn.open)) guestFail("timeout"); }, 15000);
+  G.joinTimer = setTimeout(() => { if (alive() && !(G.conn && G.conn.open)) guestFail("timeout"); }, 50000);
+  if (G.screen === "joining") { G.joinSlow = false; setTimeout(() => { if (alive() && G.screen === "joining") { G.joinSlow = true; render(); } }, 6000); }
 
   peer.on("error", (e) => { if (alive() && !(G.conn && G.conn.open)) guestFail(e.type || "error"); });
   peer.on("open", () => {
     if (!alive()) return;
-    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    // Keep knocking for a while: the friend who sent the link may still be in WhatsApp.
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true, wait: 45000 });
     G.conn = conn;
     conn.on("open", () => {
       if (!alive() || G.conn !== conn) return;
@@ -598,7 +600,7 @@ function guestLost() {
 
 function scheduleReconnect() {
   G.tries++;
-  if (G.tries > 40) { G.reconnecting = false; render(); return; } // about two minutes
+  if (G.tries > 4) { G.reconnecting = false; render(); return; } // each try knocks for up to 45s: about 4 minutes
   G.reconnecting = true;
   clearTimeout(G.rcTimer);
   const tok = G.token;
@@ -687,6 +689,66 @@ setInterval(() => {
   }
 }, 4000);
 
+// ----- Add to Home Screen -----
+const Install = { prompt: null };
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); Install.prompt = e; if (G.screen === "home") render(); });
+addEventListener("appinstalled", () => { Install.prompt = null; if (G.screen === "home") render(); });
+function installHtml() {
+  if (standalone()) return "";
+  if (Install.prompt) return `<p><button class="text" data-a="install">Add to Home Screen</button> <span class="pencil">opens like an app, and works offline against the computer</span></p>`;
+  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (iOS) return `<p class="pencil">Keep it like an app: tap Share, then Add to Home Screen.</p>`;
+  return "";
+}
+function installApp() {
+  const p = Install.prompt;
+  if (!p) return;
+  Install.prompt = null;
+  p.prompt();
+  (p.userChoice || Promise.resolve()).finally(() => { if (G.screen === "home") render(); });
+}
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+// ----- keep the screen on, and pick up where we left off after switching apps -----
+const Wake = { lock: null, asking: false };
+function syncWake() {
+  const want = (G.screen === "lobby" || G.screen === "joining" || G.screen === "game") && document.visibilityState === "visible";
+  if (!("wakeLock" in navigator)) return;
+  if (want && !Wake.lock && !Wake.asking) {
+    Wake.asking = true;
+    navigator.wakeLock.request("screen").then((l) => {
+      Wake.asking = false; Wake.lock = l;
+      l.addEventListener("release", () => { if (Wake.lock === l) Wake.lock = null; });
+      if (!(G.screen === "lobby" || G.screen === "joining" || G.screen === "game")) { Wake.lock = null; l.release().catch(() => {}); }
+    }).catch(() => { Wake.asking = false; }); // e.g. battery saver: carry on without it
+  } else if (!want && Wake.lock) {
+    const l = Wake.lock; Wake.lock = null; l.release().catch(() => {});
+  }
+}
+
+function backInFront() {
+  if (document.visibilityState !== "visible") return;
+  syncWake();
+  if (!online()) return;
+  if (window.relayWake) relayWake();
+  if (G.mode === "host") {
+    if (G.conn && G.conn.open) { send({ type: "ping" }); if (G.state) broadcast(); }
+    return;
+  }
+  // Guest: if the line went quiet while we were away, knock again right now.
+  const quiet = !G.conn || !G.conn.open || Date.now() - G.lastSeen > 6000;
+  if (G.screen === "joining") { G.tries = 0; connectGuest(); }
+  else if (G.state && quiet) { G.tries = 0; G.oppLeft = true; clearTimeout(G.rcTimer); G.reconnecting = true; render(); connectGuest(); }
+  else if (G.conn && G.conn.open) send({ type: "ping" });
+}
+document.addEventListener("visibilitychange", backInFront);
+addEventListener("pageshow", backInFront);
+addEventListener("online", () => { backInFront(); if (G.screen === "home") render(); });
+addEventListener("offline", () => { if (G.screen === "home") render(); });
+
 function cleanupPeer() {
   try { G.conn && G.conn.close(); } catch {}
   try { G.peer && G.peer.destroy(); } catch {}
@@ -758,6 +820,7 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 const overs = (b) => `${Math.floor(b / 6)}.${b % 6}`;
 
 function render() {
+  syncWake();
   if (G.screen === "home") {
     renderHome();
     if (!D.played) { D.played = true; setTimeout(() => runDemo(false), 500); }
@@ -768,7 +831,9 @@ function render() {
     $app.innerHTML = `
       <h1 class="small">Hand Cricket</h1>
       <h2>Joining room ${esc(G.code)}</h2>
-      <p class="pencil" role="status">Connecting to your friend…</p>
+      <p class="pencil" role="status">${G.joinSlow
+        ? `Waiting for your friend to open the game. If they just sent you the link, they may still be in WhatsApp. Wrong code? Cancel and check it.`
+        : "Connecting to your friend…"}</p>
       <button class="text" data-a="home">Cancel</button>`;
     return;
   }
@@ -853,6 +918,7 @@ function renderHome() {
 
     <h2>Play a friend</h2>
     <p>Start a room and send your friend the link.</p>
+    ${navigator.onLine === false ? `<p class="pencil" role="status">You're offline. Play the computer until you're back online.</p>` : ""}
     <button class="${invite ? "pen" : "ink"}" data-a="create">Start a room</button>
     <div class="join">
       <label for="code">Got a code?</label>
@@ -878,7 +944,8 @@ function renderHome() {
     </ol>
     <p class="pencil">Press 1 to 6 on your keyboard to throw. Teacher coming? Tap Teacher! in a match, then the page number to come back.</p>
     </details>
-    <p class="pencil sound-line">${muteHtml()}</p>`;
+    <p class="pencil sound-line">${muteHtml()}</p>
+    ${installHtml()}`;
 }
 
 // ----- the home page's demo throw: two fists, "Ek, do, teen", then a reveal -----
@@ -1725,6 +1792,7 @@ $app.addEventListener("click", (e) => {
     case "choose": return act({ type: "choose", bat: v === "bat" });
     case "rematch": if (v === "badla") tease("badla", true); return act({ type: "rematch" });
     case "tease": return tease(v);
+    case "install": return installApp();
     case "say": G.teaseOpen = !G.teaseOpen; G.bluffN = null; render(); return $app.querySelector(G.teaseOpen ? ".tease" : ".say")?.focus();
     case "teacher": return toggleTeacher(true);
     case "card": return shareCard(b);

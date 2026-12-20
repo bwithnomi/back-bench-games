@@ -88,6 +88,15 @@
         this.onMsg(td.decode(body.subarray(off)));
       }
     }
+    // The page is back in front: check the link now instead of waiting for the next ping.
+    wake() {
+      if (this.dead) return;
+      if (this.up && this.ws && this.ws.readyState === 1 && Date.now() - this.lastRx < 6000) { this.raw(new Uint8Array([0xc0, 0])); return; }
+      const ws = this.ws; this.ws = null; this.up = false;
+      clearInterval(this.ping); clearTimeout(this.rt);
+      if (ws) { try { ws.close(); } catch {} }
+      this.fails = 0; this.onChange(); this.connect();
+    }
     raw(bytes) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(bytes); return true; } } catch {} return false; }
     publish(topic, text) { return this.up && this.raw(packet(0x30, [...mstr(topic), ...te.encode(text)])); }
     close() {
@@ -180,7 +189,8 @@
         c._closed();
       }
     }
-    connect(peerId) {
+    wake() { if (!this.destroyed) this.links.forEach((l) => l.wake()); }
+    connect(peerId, opts = {}) {
       const c = new Conn(this, String(peerId), this.uid + "-" + ++this.n);
       this.conns.set(c.id, c);
       const knock = () => this._send(c.peer, { t: "open", c: c.id });
@@ -190,7 +200,7 @@
         if (c.open || c.closed) return;
         c.closed = true; clearInterval(c._knock); this.conns.delete(c.id);
         this.emit("error", { type: "peer-unavailable" });
-      }, 8000);
+      }, opts.wait || 8000);
       return c;
     }
     reconnect() {} // relays reconnect by themselves
@@ -210,4 +220,5 @@
   });
 
   window.Peer = Peer;
+  window.relayWake = () => livePeers.forEach((p) => p.wake());
 })();
