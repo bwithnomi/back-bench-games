@@ -1,5 +1,5 @@
 // Sound effects, made in the browser (no files to download).
-// Two styles: "desi" (dhol, whistles, crowd and a voice shouting Chhakka! Chauka! Gaya!) and "classic".
+// Two styles: "desi" (dhol, whistles, crowd and a recorded voice shouting Chhakka! Chauka! Gaya!) and "classic".
 // Browsers only allow audio after the first tap or key press, so everything starts then.
 const Sound = (() => {
   const MODES = ["desi", "classic", "off"];
@@ -10,14 +10,9 @@ const Sound = (() => {
     else if (localStorage.getItem("hc-mute") === "1") mode = "off"; // older setting
   } catch {}
 
-  let ctx = null, master = null, noiseBuf = null, unlockedSpeech = false;
+  let ctx = null, master = null, noiseBuf = null;
 
   function init() {
-    if (!unlockedSpeech && window.speechSynthesis) {
-      // iPhones only allow speech that starts from a tap: say nothing once to unlock it.
-      try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {}
-      unlockedSpeech = true;
-    }
     if (ctx) { if (ctx.state === "suspended") ctx.resume().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -29,6 +24,7 @@ const Sound = (() => {
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      loadClips();
     } catch { ctx = null; }
   }
   ["pointerdown", "keydown", "touchstart"].forEach((e) => addEventListener(e, init, { capture: true, passive: true }));
@@ -91,49 +87,37 @@ const Sound = (() => {
   const pipni = (at = 0, dur = 0.55) => tone({ f0: 470, f1: 490, type: "sawtooth", at, dur, vol: 0.18, vib: 8, vibRate: 7, lp: 1600 });
 
   // ---------- voice ----------
-
-  const LINES = {
-    six:  { ur: ["چھکا!", "چھکا! شاباش!"], hi: ["छक्का!", "छक्का! शाबाश!"], en: ["Chhakka!", "Chhakka! Shabaash!"] },
-    four: { ur: ["چوکا!"], hi: ["चौका!"], en: ["Chauka!"] },
-    out:  { ur: ["گیا!", "آؤٹ!", "گیا گیا!"], hi: ["गया!", "आउट!", "गया गया!"], en: ["Gaya!", "Out!", "Gaya gaya!"] },
-    win:  { ur: ["جیت گئے!", "شاباش! جیت گئے!"], hi: ["जीत गए!", "शाबाश! जीत गए!"], en: ["Jeet gaye!", "Shabaash! Jeet gaye!"] },
-    lose: { ur: ["کوئی بات نہیں!"], hi: ["कोई बात नहीं!"], en: ["Koi baat nahin!"] },
-    tie:  { ur: ["برابر!"], hi: ["बराबर!"], en: ["Baraabar!"] },
+  // Recorded shouts (the browser's own speech is silent or missing on many devices).
+  const CLIPS = {
+    six: ["six1", "six2"], four: ["four1"], out: ["out1", "out2", "out3"],
+    win: ["win1", "win2"], lose: ["lose1"], tie: ["tie1"],
   };
-  let voiceCache = null;
-  function pickVoice() {
-    if (!window.speechSynthesis) return null;
-    if (voiceCache) return voiceCache;
-    const vs = speechSynthesis.getVoices() || [];
-    const find = (re) => vs.find((v) => re.test(v.lang.replace("_", "-")));
-    const v = find(/^ur/i) ? { v: find(/^ur/i), lang: "ur" }
-      : find(/^hi/i) ? { v: find(/^hi/i), lang: "hi" }
-      : find(/^en-IN/i) ? { v: find(/^en-IN/i), lang: "en" }
-      : find(/^en-PK/i) ? { v: find(/^en-PK/i), lang: "en" }
-      : vs.length ? { v: null, lang: "en" } : null;
-    if (vs.length) voiceCache = v;
-    return v;
+  const clipBuf = {};
+  let clipsLoading = false;
+  function loadClips() {
+    if (clipsLoading || !ctx) return;
+    clipsLoading = true;
+    Object.values(CLIPS).flat().forEach((name) => {
+      fetch(`sounds/${name}.m4a`)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then((b) => new Promise((ok, bad) => ctx.decodeAudioData(b, ok, bad)))
+        .then((buf) => { clipBuf[name] = buf; })
+        .catch(() => {});
+    });
   }
-  if (window.speechSynthesis) speechSynthesis.addEventListener?.("voiceschanged", () => { voiceCache = null; });
-
+  let voiceSrc = null;
   function shout(what, delay = 0) {
-    const pick = pickVoice();
-    if (!pick) return;
-    const opts = LINES[what][pick.lang];
-    // Some voices read punctuation aloud ("exclamation point"), so speak the words only.
-    const text = opts[Math.floor(Math.random() * opts.length)].replace(/[!?.,،۔]/g, " ").replace(/\s+/g, " ").trim();
-    setTimeout(() => {
-      if (mode !== "desi") return;
-      try {
-        speechSynthesis.cancel(); // never let shouts pile up
-        const u = new SpeechSynthesisUtterance(text);
-        if (pick.v) { u.voice = pick.v; u.lang = pick.v.lang; } else u.lang = "en-IN";
-        u.rate = what === "lose" ? 1 : 1.1;
-        u.pitch = what === "lose" ? 0.9 : 1.25;
-        u.volume = 1;
-        speechSynthesis.speak(u);
-      } catch {}
-    }, delay * 1000);
+    const names = CLIPS[what].filter((n) => clipBuf[n]);
+    if (!names.length) return;
+    const buf = clipBuf[names[Math.floor(Math.random() * names.length)]];
+    try { voiceSrc && voiceSrc.stop(); } catch {} // never let shouts pile up
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf;
+    src.playbackRate.value = what === "lose" ? 1 : 1.08; // a little more excited
+    g.gain.value = 1.6;
+    src.connect(g).connect(master);
+    src.start(ctx.currentTime + delay);
+    voiceSrc = src;
   }
 
   // ---------- the two styles ----------
@@ -207,7 +191,6 @@ const Sound = (() => {
     cycle() {
       mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
       try { localStorage.setItem("hc-sound", mode); localStorage.removeItem("hc-mute"); } catch {}
-      try { window.speechSynthesis && speechSynthesis.cancel(); } catch {}
       init();
       if (mode !== "off") setTimeout(() => this.play(mode === "desi" ? "toss" : "click"), 30);
       return mode;
