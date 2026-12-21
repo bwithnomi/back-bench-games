@@ -186,6 +186,7 @@ const Sound = (() => {
     },
     nudge() { [0, 0.12].forEach((at) => tone({ f0: 180, f1: 160, type: "sawtooth", at, dur: 0.09, vol: 0.18, lp: 900 })); shout("t_jaldi", 0.2); },
     // Dots and boxes: a pen stroke across the page, and a box closed.
+    flip() { for (let i = 0; i < 7; i++) noise({ at: i * 0.075, dur: 0.06, vol: 0.16 - i * 0.012, type: "bandpass", freq: 2200 + (i % 3) * 600, q: 0.8, attack: 0.008 }); },
     line() { noise({ dur: 0.11, vol: 0.2, type: "bandpass", freq: 3200, q: 0.9, attack: 0.02 }); noise({ at: 0.02, dur: 0.07, vol: 0.08, type: "highpass", freq: 6000 }); },
     box(n) { classic.line(); [660, 880, 1100].slice(0, Math.min(3, n + 1)).forEach((f, i) => tone({ f0: f, type: "triangle", at: 0.08 + i * 0.08, dur: 0.12, vol: 0.22 })); },
   };
@@ -226,6 +227,7 @@ const Sound = (() => {
     tease(k) { shout("t_" + k, 0); },
     paper: (away) => classic.paper(away),
     nudge() { dha(0, 0.5); dha(0.12, 0.5); shout("t_jaldi", 0.15); },
+    flip: () => classic.flip(),
     line: () => classic.line(),
     box(n) { classic.line(); if (n >= 2) { dha(0.05); ta(0.17); dha(0.29); seeti(0.4); crowd(0.1, 1.1, 0.2); } else { ta(0.06); dha(0.18); } },
   };

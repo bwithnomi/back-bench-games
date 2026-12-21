@@ -609,7 +609,7 @@ function renderHome() {
     <p class="pencil">Whoever didn't start goes first next game.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>. <a class="contents" href="./">Contents</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="book.html">Book Cricket</a>. <a class="contents" href="./">Contents</a></p>`;
 }
 
 function renderLobby() {

@@ -1,6 +1,6 @@
 # Back Bench
 
-The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`) and **Zero Kaata** (`zero.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
+The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`) and **Book Cricket** (`book.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
 
 ## Hand Cricket
 
@@ -49,3 +49,7 @@ A second game in the same notebook, at `dots.html`: take turns joining two dots;
 ## Zero Kaata
 
 Noughts and crosses, at `zero.html`: zeros in blue, crosses in red, and three in a row gets cut with a line. Play a friend online, pass the phone, or the computer (easy, or sneaky: plays properly but slips now and then). The other player starts the next game, and the score carries across games.
+
+## Book Cricket
+
+`book.html`, `book.js`, `book.css`. Flip a textbook open at random and read the left page number: its last digit is the score. 2, 4 and 6 are runs, 0 is out, 8 is a no-ball (1 run, flip again). Bat until you're all out (1, 2 or 3 wickets each), then the other side chases. The host's browser flips the book in online games, so both players see the same page. Same rooms, rejoin, teases and sounds as the other games.

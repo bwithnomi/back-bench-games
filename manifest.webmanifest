@@ -1,7 +1,7 @@
 {
   "name": "Back Bench",
   "short_name": "Back Bench",
-  "description": "The games we played on the back bench: Hand Cricket, Dots and Boxes and Zero Kaata.",
+  "description": "The games we played on the back bench: Hand Cricket, Dots and Boxes, Zero Kaata and Book Cricket.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

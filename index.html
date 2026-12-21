@@ -44,6 +44,10 @@
       <span class="toc-art" aria-hidden="true"><svg class="toc-zero" viewBox="0 0 84 84"><path class="gr" d="M30 8v68M56 9v67M8 30h68M9 56h67"/><path d="M19 9c8 0 8 13 0 13s-8-13 1-13" stroke="#16307e"/><path d="M36 36l14 14M50 36l-14 14" stroke="#c0282d"/><path d="M45 9c8 0 8 13 0 13s-8-13 1-13" stroke="#16307e"/><path d="M62 62l13 13M75 62l-13 13" stroke="#c0282d"/></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Zero Kaata</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">3</span></span>
       <span class="toc-desc pencil">Noughts and crosses. Three in a row, cut it with a line.</span></span></a></li>
+    <li><a href="book.html">
+      <span class="toc-art" aria-hidden="true"><svg class="toc-book" viewBox="0 0 84 84"><rect class="cv" x="4" y="20" width="76" height="46" rx="4"/><path class="pg" d="M42 24c-10-3-25-3-34 0v38c9-2 24-2 34 1zM42 24c10-3 25-3 34 0v38c-9-2-24-2-34 1z"/><path class="wd" d="M13 32h22M13 39h18M13 46h21M49 32h22M49 39h19M49 46h20"/><text x="11" y="59">46</text><ellipse cx="17" cy="56" rx="9" ry="5.5" stroke="#c0282d"/></svg></span>
+      <span class="toc-text"><span class="toc-line"><span class="toc-name">Book Cricket</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">4</span></span>
+      <span class="toc-desc pencil">Flip a book open. The page number is your score.</span></span></a></li>
   </ol>
   <p class="pencil foot">Tip: add this page to your Home Screen and it opens like an app.</p>
 </main>
@@ -52,7 +56,7 @@
     var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
     document.getElementById("date").textContent = "Date: " + p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2);
     // A match left open in a game: say so on its entry, so tapping it clearly takes you back.
-    [["cricket.html", "hc-game"], ["dots.html", "dots-game"], ["zero.html", "zero-game"]].forEach(function (g) {
+    [["cricket.html", "hc-game"], ["dots.html", "dots-game"], ["zero.html", "zero-game"], ["book.html", "book-game"]].forEach(function (g) {
       var on = false;
       try { on = !!sessionStorage.getItem(g[1]); } catch (e) {}
       var a = document.querySelector('.toc a[href="' + g[0] + '"]');
