@@ -52,6 +52,10 @@
       <span class="toc-art" aria-hidden="true"><svg class="toc-chits" viewBox="0 0 84 84"><rect x="6" y="14" width="34" height="22" rx="2" transform="rotate(-6 23 25)"/><rect x="44" y="12" width="34" height="22" rx="2" transform="rotate(5 61 23)"/><rect x="10" y="48" width="24" height="24" rx="2" transform="rotate(8 22 60)"/><rect x="48" y="46" width="24" height="24" rx="2" transform="rotate(-7 60 58)"/><text x="11" y="29" transform="rotate(-6 23 25)">B</text><text x="56" y="28" transform="rotate(5 61 23)">W</text></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Badshah Wazir Chor Sipahi</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">5</span></span>
       <span class="toc-desc pencil">Four chits. The Wazir has to catch the Chor.</span></span></a></li>
+    <li><a href="njjc.html">
+      <span class="toc-art" aria-hidden="true"><svg class="toc-njjc" viewBox="0 0 84 84"><circle cx="20" cy="22" r="14" stroke="#c0282d"/><text class="lt" x="13" y="29">B</text><path class="rl" d="M40 16h38M40 32h38M8 50h70M8 68h70"/><path class="wd" d="M44 13h22M44 29h28M12 47h30M12 65h24"/></svg></span>
+      <span class="toc-text"><span class="toc-line"><span class="toc-name">Naam Jagah Janwar Cheez</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">6</span></span>
+      <span class="toc-desc pencil">One letter, four lines. First to finish shouts Stop!</span></span></a></li>
   </ol>
   <p class="pencil foot">Tip: add this page to your Home Screen and it opens like an app.</p>
 </main>
@@ -60,7 +64,7 @@
     var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
     document.getElementById("date").textContent = "Date: " + p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2);
     // A match left open in a game: say so on its entry, so tapping it clearly takes you back.
-    [["cricket.html", "hc-game"], ["dots.html", "dots-game"], ["zero.html", "zero-game"], ["book.html", "book-game"], ["badshah.html", "bwcs-game"]].forEach(function (g) {
+    [["cricket.html", "hc-game"], ["dots.html", "dots-game"], ["zero.html", "zero-game"], ["book.html", "book-game"], ["badshah.html", "bwcs-game"], ["njjc.html", "njjc-game"]].forEach(function (g) {
       var on = false;
       try { on = !!sessionStorage.getItem(g[1]); } catch (e) {}
       var a = document.querySelector('.toc a[href="' + g[0] + '"]');

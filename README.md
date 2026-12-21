@@ -1,6 +1,6 @@
 # Back Bench
 
-The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`), **Book Cricket** (`book.html`) and **Badshah Wazir Chor Sipahi** (`badshah.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
+The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`), **Book Cricket** (`book.html`), **Badshah Wazir Chor Sipahi** (`badshah.html`) and **Naam Jagah Janwar Cheez** (`njjc.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
 
 ## Hand Cricket
 
@@ -59,3 +59,9 @@ Noughts and crosses, at `zero.html`: zeros in blue, crosses in red, and three in
 `badshah.html`, `badshah.js`, `badshah.css`. Also known as Raja Mantri Chor Sipahi. Four chits: Badshah 1000, Wazir 800, Sipahi 500, Chor 0. The Badshah and the Wazir open theirs, and the Wazir guesses which of the other two is the Chor: right, and everyone keeps their points; wrong, and the Wazir's 800 goes to the Chor. 5 or 10 rounds, with a tally like the back of a copy.
 
 Rooms take up to four people (the host plus three friends). The computer sits in any empty seat, and if a friend is away for 20 seconds while they're the Wazir, the computer guesses for them so the game never stalls. The host's browser deals, and each friend's browser is only sent its own chit plus the two open ones, so nobody can peek. Or play three computers.
+
+## Naam Jagah Janwar Cheez
+
+`njjc.html`, `njjc.js`, `njjc.css`. Name, place, animal, thing. Everyone gets the same letter and writes one of each; the first to fill all four shouts Stop! and it's pens down for everyone (or the round ends after 90 seconds). A good answer nobody else wrote is 10, one somebody else wrote too is 5, a blank or the wrong letter is 0, and in the review anyone can cut a wrong answer with the red pen. 3 or 5 rounds, no letter twice.
+
+Rooms take two to four people, each on their own phone. Nobody's words are sent to the others until pens are down. What you've written survives a refresh. Or play two computers, who write from a small built-in desi word list (players are never checked against it).

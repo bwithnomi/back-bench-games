@@ -21,6 +21,11 @@
 .toc-chits { width: 70px; height: 70px; }
 .toc-chits rect { fill: #fbfbf6; stroke: var(--ink); stroke-width: 2; }
 .toc-chits text { font: 700 13px Kalam, cursive; fill: var(--ink); }
+.toc-njjc { width: 70px; height: 70px; }
+.toc-njjc circle { fill: none; stroke-width: 2.4; }
+.toc-njjc .lt { font: 700 20px Kalam, cursive; fill: #c0282d; }
+.toc-njjc .rl { stroke: var(--rule, #b9c7e6); stroke-width: 1.4; }
+.toc-njjc .wd { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .toc-dots text { font: 700 22px "Kalam", cursive; fill: #16307e; text-anchor: middle; }
 .toc-line { display: flex; align-items: baseline; gap: 8px; }
 .toc-name { font-weight: 700; font-size: 28px; line-height: calc(var(--l) * 1.5); white-space: nowrap; }
@@ -32,6 +37,6 @@
 @media (max-width: 520px) {
   .toc a { grid-template-columns: 58px 1fr; column-gap: 12px; }
   .toc-hand { height: 60px; }
-  .toc-dots, .toc-zero, .toc-book, .toc-chits { width: 50px; height: 50px; }
+  .toc-dots, .toc-zero, .toc-book, .toc-chits, .toc-njjc { width: 50px; height: 50px; }
   .toc-name { font-size: 23px; }
 }

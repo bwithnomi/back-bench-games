@@ -611,7 +611,7 @@ function renderHome() {
     </ol>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>. <a class="contents" href="./">Contents</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>, <a href="njjc.html">Naam Jagah Janwar Cheez</a>. <a class="contents" href="./">Contents</a></p>`;
 }
 
 function seatList(names, me, waiting) {

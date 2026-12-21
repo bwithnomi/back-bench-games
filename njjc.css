@@ -1,0 +1,51 @@
+/* Naam Jagah Janwar Cheez: the letter circled by the teacher's red pen, answers on the ruled lines, cuts in red. */
+.njjc-title { font-size: clamp(32px, 6.6vw, 50px); }
+.letter { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border: 3px solid var(--red); border-radius: 50%;
+  color: var(--red); font-weight: 700; transform: rotate(-6deg); line-height: 1; }
+.letter.big { font-size: 46px; }
+.njjc-head { display: flex; align-items: center; justify-content: space-between; margin: calc(var(--l) * .25) 0; }
+.clock { font-size: 24px; font-weight: 700; min-width: 3em; text-align: right; }
+.clock.late { color: var(--red); }
+.njjc-form .name-line label { min-width: 4.4em; }
+.njjc-form .name-line input { font-size: 24px; }
+.njjc-form .name-line input:placeholder-shown { background: none; }
+.njjc-form .name-line input::placeholder { color: var(--pencil); opacity: .55; font-weight: 400; font-size: 19px; }
+.njjc-form input:disabled { opacity: .75; }
+.choices .stop { font-size: 24px; padding: 6px 34px; }
+.njjc-score { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: center; font-size: 18px; }
+.njjc-score b { font-size: 20px; }
+
+.njjc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--l) * .5) 22px; }
+.card { color: var(--pen); }
+.card .who { font-weight: 700; font-size: 20px; line-height: var(--l); border-bottom: 2px solid var(--pen); }
+.card .rpts { float: right; }
+.card ol { list-style: none; padding: 0; margin: 0; }
+.card li { line-height: var(--l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .cat { color: var(--pencil); font-size: 15px; }
+.ans { font: inherit; color: var(--ink); background: none; border: 0; padding: 0 2px; cursor: pointer; }
+button.ans:hover { background: rgba(255, 225, 77, .45); }
+button.ans:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.ans.cut { text-decoration: line-through var(--red) 3px; color: var(--pencil); }
+.card .pts { font-weight: 700; color: var(--red); font-size: 15px; vertical-align: super; }
+.card .pts.p0 { color: var(--pencil); }
+
+.njjc-demo { display: flex; gap: 18px; align-items: center; margin-top: var(--l); }
+.njjc-demo .letter { font-size: 40px; flex: none; }
+.njjc-demo ol { list-style: none; padding: 0; margin: 0; font-size: 18px; line-height: calc(var(--l) * .8); }
+.njjc-demo .cat { color: var(--pencil); font-size: 15px; }
+.njjc-demo .pts { color: var(--red); font-weight: 700; font-size: 13px; vertical-align: super; }
+
+.seat-list { font-size: 21px; font-weight: 700; padding-left: 1.4em; }
+.seat-list .pencil { font-weight: 400; }
+.call { margin-top: calc(var(--l) * .25); }
+.sub { text-align: center; min-height: var(--l); }
+.tally { border-collapse: collapse; margin: var(--l) auto 0; font-size: 17px; }
+.tally th, .tally td { padding: 0 10px; line-height: var(--l); text-align: right; }
+.tally thead th { font-weight: 700; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally tbody th, .tally tfoot th { color: var(--pencil); font-weight: 400; text-align: left; }
+.tally tfoot td { font-weight: 700; border-top: 2px solid var(--red); }
+
+@media (max-width: 520px) {
+  .njjc-cards { grid-template-columns: 1fr; }
+  .tally { font-size: 15px; } .tally th, .tally td { padding: 0 5px; }
+}
