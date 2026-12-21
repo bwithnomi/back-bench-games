@@ -1,42 +1,54 @@
 /* The notebook's contents page: entries in ballpoint with dotted leaders to the page number. */
-.toc { list-style: none; padding: 0; margin: calc(var(--l) / 2) 0 0; max-width: 520px; }
-.toc li + li { margin-top: calc(var(--l) / 2); }
-.toc a { display: grid; grid-template-columns: 84px 1fr; column-gap: 18px; align-items: center; padding: 8px 10px 8px 0; color: var(--ink); text-decoration: none; border-radius: 10px 14px 9px 15px / 14px 9px 15px 10px; }
+.toc { list-style: none; padding: 0; margin: 0; max-width: 560px; }
+/* every entry is exactly two ruled lines: name ... page, then the description */
+.toc a { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; align-items: center; height: calc(var(--l) * 2); color: var(--ink); text-decoration: none; border-radius: 10px 14px 9px 15px / 14px 9px 15px 10px; }
 .toc a:hover { background: rgba(255, 225, 77, .45); }
-.toc a:focus-visible { outline: 2.5px dashed var(--ink); outline-offset: 3px; }
+.toc a:focus-visible { outline: 2.5px dashed var(--ink); outline-offset: 2px; }
+.toc-head .pencil { display: inline-block; margin-left: 8px; font-weight: 400; font-size: 17px; text-decoration: none; }
+.toc-text { min-width: 0; }
+.still { margin-top: calc(var(--l) * .5); font-size: 19px; line-height: var(--l); }
+.still a { font-weight: 700; color: var(--ink); background: var(--hi); padding: 0 4px; text-decoration: none; }
+.still a:hover { text-decoration: underline; }
 .toc-art { display: flex; justify-content: center; }
-.toc-hand { height: 84px; color: var(--ink); }
-.toc-dots { width: 70px; height: 70px; }
+.toc-hand { height: 54px; color: var(--ink); }
+.toc-dots { width: 46px; height: 46px; }
 .toc-dots .ln path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
 .toc-dots .dt circle { fill: var(--ink); }
-.toc-zero { width: 70px; height: 70px; }
+.toc-zero { width: 46px; height: 46px; }
 .toc-zero path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
 .toc-zero .gr { stroke: var(--ink); stroke-width: 2.5; }
-.toc-book { width: 70px; height: 70px; }
+.toc-book { width: 46px; height: 46px; }
 .toc-book .cv { fill: var(--cover); }
 .toc-book .pg { fill: #fbfbf6; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .toc-book .wd { stroke: var(--pencil); stroke-width: 1.5; stroke-linecap: round; opacity: .45; }
 .toc-book text { font: 700 9px Kalam, cursive; fill: var(--ink); }
 .toc-book ellipse { fill: none; stroke-width: 1.8; }
-.toc-chits { width: 70px; height: 70px; }
+.toc-chits { width: 46px; height: 46px; }
 .toc-chits rect { fill: #fbfbf6; stroke: var(--ink); stroke-width: 2; }
 .toc-chits text { font: 700 13px Kalam, cursive; fill: var(--ink); }
-.toc-njjc { width: 70px; height: 70px; }
+.toc-njjc { width: 46px; height: 46px; }
 .toc-njjc circle { fill: none; stroke-width: 2.4; }
 .toc-njjc .lt { font: 700 20px Kalam, cursive; fill: #c0282d; }
 .toc-njjc .rl { stroke: var(--rule, #b9c7e6); stroke-width: 1.4; }
 .toc-njjc .wd { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .toc-dots text { font: 700 22px "Kalam", cursive; fill: #16307e; text-anchor: middle; }
-.toc-line { display: flex; align-items: baseline; gap: 8px; }
-.toc-name { font-weight: 700; font-size: 28px; line-height: calc(var(--l) * 1.5); white-space: nowrap; }
-.leader { flex: 1; border-bottom: 2.5px dotted var(--pencil); transform: translateY(-6px); min-width: 16px; }
-.toc-page { font-weight: 700; font-size: 24px; color: var(--red); }
-.toc-desc { display: block; font-size: 18px; }
-.toc-live { display: inline-block; font-size: 17px; font-weight: 700; color: var(--ink); background: var(--hi); padding: 0 4px; }
+.toc-line { display: flex; align-items: baseline; gap: 8px; height: var(--l); }
+.toc-name { font-weight: 700; font-size: 24px; line-height: var(--l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leader { flex: 1; border-bottom: 2.5px dotted var(--pencil); transform: translateY(-6px); min-width: 12px; }
+.toc-page { font-weight: 700; font-size: 22px; color: var(--red); }
+.toc-desc { display: block; font-size: 17px; line-height: var(--l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toc-live { flex: none; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--hi); padding: 0 4px; line-height: 1.3; align-self: center; }
 .foot { margin-top: calc(var(--l) * 2); }
 @media (max-width: 520px) {
-  .toc a { grid-template-columns: 58px 1fr; column-gap: 12px; }
-  .toc-hand { height: 60px; }
-  .toc-dots, .toc-zero, .toc-book, .toc-chits, .toc-njjc { width: 50px; height: 50px; }
-  .toc-name { font-size: 23px; }
+  /* narrow: an entry may take a third ruled line rather than cut its words off */
+  .toc a { grid-template-columns: 40px 1fr; column-gap: 10px; height: auto; min-height: calc(var(--l) * 2); }
+  .toc-line { height: auto; }
+  .toc-name { white-space: normal; overflow: visible; }
+  .toc-name { flex: 0 1 auto; }
+  .toc-hand { height: 46px; }
+  .toc-dots, .toc-zero, .toc-book, .toc-chits, .toc-njjc { width: 38px; height: 38px; }
+  .toc-name { font-size: 21px; }
+  .toc-desc { font-size: 15.5px; }
+  .toc-head .pencil { font-size: 15px; margin-left: 0; }
+  .lede { font-size: 19px; }
 }

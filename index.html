@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Back Bench</title>
-<meta name="description" content="The games we played on the back bench: Hand Cricket, Dots and Boxes and Zero Kaata. Free. Play a friend online, pass the phone, or play the computer.">
+<meta name="description" content="The games we played on the back bench: Hand Cricket, Dots and Boxes, Zero Kaata, Book Cricket, Badshah Wazir Chor Sipahi and Naam Jagah Janwar Cheez. Free. Play friends online, pass the phone, or play the computer.">
 <meta name="theme-color" content="#2c4a7c">
 <script>
   // Old Hand Cricket invite links lived at this address: send them on.
@@ -28,34 +28,39 @@
 <main id="app">
   <p class="dateline pencil" id="date"></p>
   <h1 class="home-title">Back Bench</h1>
-  <p class="lede">The games we played on the back bench while the teacher wasn't looking. Free, no sign-up. Play a friend on their own phone, or the computer.</p>
+  <p class="lede">The games we played on the back bench while the teacher wasn't looking. Free, no sign-up.</p>
+  <p class="still" id="still" hidden></p>
 
-  <h2>Contents</h2>
+  <h2 class="toc-head">Contents <span class="pencil">for two</span></h2>
   <ol class="toc">
     <li><a href="cricket.html">
       <span class="toc-art" aria-hidden="true"><svg class="hand toc-hand" viewBox="0 0 100 120" aria-hidden="true"><g><rect x="40" y="4" width="17" height="56" rx="8.5"/><path d="M36 48 L70 48 Q82 48 82 62 L82 100 Q82 114 68 114 L36 114 Z"/><rect x="22" y="50" width="38" height="15" rx="7.5"/><rect x="22" y="66" width="38" height="15" rx="7.5"/><rect x="22" y="82" width="38" height="15" rx="7.5"/><rect x="22" y="98" width="38" height="15" rx="7.5"/><path d="M44 12 Q48.5 9 53 12" stroke-width="2.4"/></g></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Hand Cricket</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">1</span></span>
-      <span class="toc-desc pencil">Both throw 1 to 6 at once. Same number, out!</span></span></a></li>
+      <span class="toc-desc pencil">Same number? You're out!</span></span></a></li>
     <li><a href="dots.html">
       <span class="toc-art" aria-hidden="true"><svg class="toc-dots" viewBox="0 0 84 84"><g class="ln"><path d="M12 12h30M42 12v30M12 12v30M12 42h30" stroke="#16307e"/><path d="M42 42h30M72 42v30" stroke="#c0282d"/></g><text x="27" y="36">A</text><g class="dt"><circle cx="12" cy="12" r="3.4"/><circle cx="42" cy="12" r="3.4"/><circle cx="72" cy="12" r="3.4"/><circle cx="12" cy="42" r="3.4"/><circle cx="42" cy="42" r="3.4"/><circle cx="72" cy="42" r="3.4"/><circle cx="12" cy="72" r="3.4"/><circle cx="42" cy="72" r="3.4"/><circle cx="72" cy="72" r="3.4"/></g></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Dots and Boxes</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">2</span></span>
-      <span class="toc-desc pencil">Join two dots. Close a box and it's yours.</span></span></a></li>
+      <span class="toc-desc pencil">Close a box and it's yours.</span></span></a></li>
     <li><a href="zero.html">
       <span class="toc-art" aria-hidden="true"><svg class="toc-zero" viewBox="0 0 84 84"><path class="gr" d="M30 8v68M56 9v67M8 30h68M9 56h67"/><path d="M19 9c8 0 8 13 0 13s-8-13 1-13" stroke="#16307e"/><path d="M36 36l14 14M50 36l-14 14" stroke="#c0282d"/><path d="M45 9c8 0 8 13 0 13s-8-13 1-13" stroke="#16307e"/><path d="M62 62l13 13M75 62l-13 13" stroke="#c0282d"/></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Zero Kaata</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">3</span></span>
-      <span class="toc-desc pencil">Noughts and crosses. Three in a row, cut it with a line.</span></span></a></li>
+      <span class="toc-desc pencil">Noughts and crosses.</span></span></a></li>
     <li><a href="book.html">
       <span class="toc-art" aria-hidden="true"><svg class="toc-book" viewBox="0 0 84 84"><rect class="cv" x="4" y="20" width="76" height="46" rx="4"/><path class="pg" d="M42 24c-10-3-25-3-34 0v38c9-2 24-2 34 1zM42 24c10-3 25-3 34 0v38c-9-2-24-2-34 1z"/><path class="wd" d="M13 32h22M13 39h18M13 46h21M49 32h22M49 39h19M49 46h20"/><text x="11" y="59">46</text><ellipse cx="17" cy="56" rx="9" ry="5.5" stroke="#c0282d"/></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Book Cricket</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">4</span></span>
-      <span class="toc-desc pencil">Flip a book open. The page number is your score.</span></span></a></li>
+      <span class="toc-desc pencil">The page number is your score.</span></span></a></li>
+  </ol>
+
+  <h2 class="toc-head">For the whole bench <span class="pencil">3 or 4 players</span></h2>
+  <ol class="toc" start="5">
     <li><a href="badshah.html">
       <span class="toc-art" aria-hidden="true"><svg class="toc-chits" viewBox="0 0 84 84"><rect x="6" y="14" width="34" height="22" rx="2" transform="rotate(-6 23 25)"/><rect x="44" y="12" width="34" height="22" rx="2" transform="rotate(5 61 23)"/><rect x="10" y="48" width="24" height="24" rx="2" transform="rotate(8 22 60)"/><rect x="48" y="46" width="24" height="24" rx="2" transform="rotate(-7 60 58)"/><text x="11" y="29" transform="rotate(-6 23 25)">B</text><text x="56" y="28" transform="rotate(5 61 23)">W</text></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Badshah Wazir Chor Sipahi</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">5</span></span>
-      <span class="toc-desc pencil">Four chits. The Wazir has to catch the Chor.</span></span></a></li>
+      <span class="toc-desc pencil">The Wazir must catch the Chor.</span></span></a></li>
     <li><a href="njjc.html">
       <span class="toc-art" aria-hidden="true"><svg class="toc-njjc" viewBox="0 0 84 84"><circle cx="20" cy="22" r="14" stroke="#c0282d"/><text class="lt" x="13" y="29">B</text><path class="rl" d="M40 16h38M40 32h38M8 50h70M8 68h70"/><path class="wd" d="M44 13h22M44 29h28M12 47h30M12 65h24"/></svg></span>
       <span class="toc-text"><span class="toc-line"><span class="toc-name">Naam Jagah Janwar Cheez</span><span class="leader" aria-hidden="true"></span><span class="toc-page" aria-hidden="true">6</span></span>
-      <span class="toc-desc pencil">One letter, four lines. First to finish shouts Stop!</span></span></a></li>
+      <span class="toc-desc pencil">One letter, four lines, Stop!</span></span></a></li>
   </ol>
   <p class="pencil foot">Tip: add this page to your Home Screen and it opens like an app.</p>
 </main>
@@ -69,10 +74,15 @@
       try { on = !!sessionStorage.getItem(g[1]); } catch (e) {}
       var a = document.querySelector('.toc a[href="' + g[0] + '"]');
       if (!on || !a) return;
+      var still = document.getElementById("still");
+      var link = document.createElement("a");
+      link.href = g[0]; link.textContent = a.querySelector(".toc-name").textContent;
+      if (still.hidden) { still.hidden = false; still.textContent = "Still open: "; } else still.appendChild(document.createTextNode(", "));
+      still.appendChild(link);
       var n = document.createElement("span");
       n.className = "toc-live";
-      n.textContent = "Game still open. Tap to go back to it.";
-      a.querySelector(".toc-text").appendChild(n);
+      n.textContent = "still open";
+      a.querySelector(".toc-line").insertBefore(n, a.querySelector(".leader"));
     });
     if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
       addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
