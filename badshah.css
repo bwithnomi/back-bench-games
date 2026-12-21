@@ -1,0 +1,53 @@
+/* Badshah Wazir Chor Sipahi: four scraps of paper on the desk, each player in their own colour of pen. */
+.bwcs-title { font-size: clamp(34px, 7vw, 52px); }
+
+.chit { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+  width: 104px; height: 64px; background: #fbfbf6; border: 2px solid var(--ink); border-radius: 3px; font: inherit; color: var(--ink);
+  box-shadow: 2px 3px 0 rgba(22, 48, 126, .14); transform: rotate(-2deg); line-height: 1.15; }
+.chit b { font-size: 21px; }
+.chit small { font-size: 15px; color: var(--pencil); }
+.chit.r2 b { color: var(--red); }
+.chit.folded { width: 58px; height: 58px; background: #f4f1e6; transform: rotate(4deg); }
+.chit.folded .fold { position: absolute; inset: 6px; border-top: 1.5px solid rgba(22, 48, 126, .35); transform: rotate(45deg) translateY(16px); }
+.chit.folded.mine { width: 104px; height: 64px; cursor: pointer; transform: rotate(-2deg); animation: nudge 1.6s ease-in-out infinite; }
+.chit.folded.mine .tap { position: relative; font-size: 16px; font-weight: 700; }
+.chit.folded.mine:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+@keyframes nudge { 0%, 80%, 100% { transform: rotate(-2deg); } 88% { transform: rotate(2deg); } 94% { transform: rotate(-4deg); } }
+.chit.open.fresh { animation: unfold .3s ease-out; }
+@keyframes unfold { from { transform: rotate(-2deg) scaleX(.2); } to { transform: rotate(-2deg) scaleX(1); } }
+.chit.suspect { border-style: dashed; background: rgba(255, 225, 77, .35); }
+.chit.caught { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 40%; }
+.chit.wrong { text-decoration: line-through var(--red) 3px; }
+
+.desk { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--l) * .5) 18px; margin-top: calc(var(--l) * .5); }
+.seat { text-align: center; color: var(--pen); }
+.seat .who { font-weight: 700; font-size: 20px; line-height: var(--l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat .who small { font-weight: 400; font-size: 15px; color: var(--pencil); }
+.seat .chit { margin: 4px 0; }
+.seat .tot { font-size: 20px; font-weight: 700; line-height: var(--l); }
+.seat .gain { font-size: 16px; color: var(--pencil); font-weight: 400; }
+.call { margin-top: calc(var(--l) * .5); }
+.sub { text-align: center; min-height: var(--l); }
+.choices.guess { justify-content: center; }
+.choices.guess .ink { background: var(--pen); border-color: var(--pen); }
+
+.seat-list { font-size: 21px; font-weight: 700; padding-left: 1.4em; }
+.seat-list .pencil { font-weight: 400; }
+
+.tally { border-collapse: collapse; margin: var(--l) auto 0; font-size: 17px; }
+.tally th, .tally td { padding: 0 10px; line-height: var(--l); text-align: right; }
+.tally thead th { font-weight: 700; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally tbody th, .tally tfoot th { color: var(--pencil); font-weight: 400; text-align: left; }
+.tally tfoot td { font-weight: 700; border-top: 2px solid var(--red); }
+
+.bwcs-demo { display: flex; gap: 10px; align-items: center; margin-top: var(--l); }
+.bwcs-demo .chit { width: 86px; height: 54px; }
+.bwcs-demo .chit b { font-size: 18px; }
+.bwcs-demo .chit.folded { width: 46px; height: 46px; }
+
+@media (max-width: 520px) {
+  .chit { width: 92px; } .chit.folded.mine { width: 92px; }
+  .tally { font-size: 15px; } .tally th, .tally td { padding: 0 5px; }
+  .bwcs-demo .chit { width: 72px; } .bwcs-demo .chit b { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .chit.folded.mine, .chit.open.fresh { animation: none; } }

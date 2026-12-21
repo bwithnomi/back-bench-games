@@ -945,7 +945,7 @@ function renderHome() {
     <p class="pencil">Press 1 to 6 on your keyboard to throw. Teacher coming? Tap Teacher! in a match, then the page number to come back.</p>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>. <a class="contents" href="./">Contents</a></p>
+    <p class="other-game">Also on the back bench: <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>, <a href="badshah.html">Badshah Wazir Chor Sipahi</a>. <a class="contents" href="./">Contents</a></p>
     ${installHtml()}`;
 }
 

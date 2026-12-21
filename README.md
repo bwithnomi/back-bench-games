@@ -1,6 +1,6 @@
 # Back Bench
 
-The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`) and **Book Cricket** (`book.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
+The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`), **Book Cricket** (`book.html`) and **Badshah Wazir Chor Sipahi** (`badshah.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
 
 ## Hand Cricket
 
@@ -53,3 +53,9 @@ Noughts and crosses, at `zero.html`: zeros in blue, crosses in red, and three in
 ## Book Cricket
 
 `book.html`, `book.js`, `book.css`. Flip a textbook open at random and read the left page number: its last digit is the score. 2, 4 and 6 are runs, 0 is out, 8 is a no-ball (1 run, flip again). Bat until you're all out (1, 2 or 3 wickets each), then the other side chases. The host's browser flips the book in online games, so both players see the same page. Same rooms, rejoin, teases and sounds as the other games.
+
+## Badshah Wazir Chor Sipahi
+
+`badshah.html`, `badshah.js`, `badshah.css`. Also known as Raja Mantri Chor Sipahi. Four chits: Badshah 1000, Wazir 800, Sipahi 500, Chor 0. The Badshah and the Wazir open theirs, and the Wazir guesses which of the other two is the Chor: right, and everyone keeps their points; wrong, and the Wazir's 800 goes to the Chor. 5 or 10 rounds, with a tally like the back of a copy.
+
+Rooms take up to four people (the host plus three friends). The computer sits in any empty seat, and if a friend is away for 20 seconds while they're the Wazir, the computer guesses for them so the game never stalls. The host's browser deals, and each friend's browser is only sent its own chit plus the two open ones, so nobody can peek. Or play three computers.
