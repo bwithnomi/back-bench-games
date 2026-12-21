@@ -27,6 +27,9 @@
 .toc-chits rect { fill: #fbfbf6; stroke: var(--ink); stroke-width: 2; }
 .toc-chits text { font: 700 13px Kalam, cursive; fill: var(--ink); }
 .toc-njjc { width: 46px; height: 46px; }
+.toc-phansi { width: 46px; height: 46px; }
+.toc-phansi path, .toc-phansi circle { fill: none; stroke: var(--pencil); stroke-width: 3; stroke-linecap: round; }
+.toc-phansi .fr { stroke: var(--ink); stroke-width: 3.6; }
 .toc-njjc circle { fill: none; stroke-width: 2.4; }
 .toc-njjc .lt { font: 700 20px Kalam, cursive; fill: #c0282d; }
 .toc-njjc .rl { stroke: var(--rule, #b9c7e6); stroke-width: 1.4; }
@@ -46,7 +49,7 @@
   .toc-name { white-space: normal; overflow: visible; }
   .toc-name { flex: 0 1 auto; }
   .toc-hand { height: 46px; }
-  .toc-dots, .toc-zero, .toc-book, .toc-chits, .toc-njjc { width: 38px; height: 38px; }
+  .toc-dots, .toc-zero, .toc-book, .toc-chits, .toc-njjc, .toc-phansi { width: 38px; height: 38px; }
   .toc-name { font-size: 21px; }
   .toc-desc { font-size: 15.5px; }
   .toc-head .pencil { font-size: 15px; margin-left: 0; }

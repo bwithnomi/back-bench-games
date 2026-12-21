@@ -1,6 +1,6 @@
 # Back Bench
 
-The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`), **Book Cricket** (`book.html`), **Badshah Wazir Chor Sipahi** (`badshah.html`) and **Naam Jagah Janwar Cheez** (`njjc.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
+The games we played on the back bench, in the same ruled exercise book: **Hand Cricket** (`cricket.html`), **Dots and Boxes** (`dots.html`), **Zero Kaata** (`zero.html`), **Book Cricket** (`book.html`), **Badshah Wazir Chor Sipahi** (`badshah.html`), **Naam Jagah Janwar Cheez** (`njjc.html`) and **Phansi** (`phansi.html`). The home page (`index.html`) is the notebook's contents page and links to each game. Free to host on Vercel; online play goes through free public relays, with no server of our own.
 
 ## Hand Cricket
 
@@ -65,3 +65,9 @@ Rooms take up to four people (the host plus three friends). The computer sits in
 `njjc.html`, `njjc.js`, `njjc.css`. Name, place, animal, thing. Everyone gets the same letter and writes one of each; the first to fill all four shouts Stop! and it's pens down for everyone (or the round ends after 90 seconds). A good answer nobody else wrote is 10, one somebody else wrote too is 5, a blank or the wrong letter is 0, and in the review anyone can cut a wrong answer with the red pen. 3 or 5 rounds, no letter twice.
 
 Rooms take two to four people, each on their own phone. Nobody's words are sent to the others until pens are down. What you've written survives a refresh. Or play two computers, who write from a small built-in desi word list (players are never checked against it).
+
+## Phansi
+
+`phansi.html`, `phansi.js`, `phansi.css`. Hangman, back-bench style. One of you writes a secret word and picks a hint (film, cricketer, city, food or anything); the other guesses letters. Each wrong letter draws one more stroke of the man: head, body, two arms, two legs. Six wrong and it's phansi. Find the word and the guesser gets the point; hang and the writer gets it. Then you swap. 2 or 4 words a match.
+
+Online, the friend's browser is only ever sent the blanks while they're guessing. Pass the phone works too (look away while the other writes). The computer writes desi films, cricketers, cities and food; when it guesses, Easy slips often and Sneaky checks the words it knows, then reads letter pairs. Words it has never seen are hard for it, as they are for anyone with six guesses.

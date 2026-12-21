@@ -1,0 +1,42 @@
+/* Phansi: the gallows in ballpoint, the man in pencil, letters crossed out in red pen. */
+.ph-board .gallows { width: min(180px, 44vw); height: auto; display: block; margin: 0 auto; }
+.gallows path, .gallows circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gallows .frame path { stroke: var(--ink); stroke-width: 4; }
+.gallows .man path, .gallows .man circle { stroke: var(--pencil); stroke-width: 3.4; }
+.gallows .man .face { stroke-width: 2.2; }
+.gallows .man .eye { fill: var(--pencil); stroke: none; }
+.gallows.hanged .man path, .gallows.hanged .man circle { stroke: var(--red); }
+.gallows .man .new { stroke-dasharray: 80; stroke-dashoffset: 80; animation: ph-draw .45s ease-out forwards; }
+@keyframes ph-draw { to { stroke-dashoffset: 0; } }
+
+.ph-word { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: calc(var(--l) * .5) 0 0; }
+.ph-word .w { display: inline-flex; gap: 6px; }
+.ph-word .ch { width: 1.15em; text-align: center; font-weight: 700; font-size: 34px; line-height: 1.15; color: var(--ink); border-bottom: 3px solid var(--ink); }
+.ph-word .ch.blank { color: var(--pencil); opacity: .5; }
+
+.ph-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; max-width: 470px; margin: calc(var(--l) * .5) auto 0; }
+.ph-key { font: 700 24px Kalam, cursive; color: var(--ink); background: none; border: 0; padding: 4px 0; border-radius: 50%; cursor: pointer; position: relative; }
+.ph-key:not(:disabled):hover { background: rgba(255, 225, 77, .5); }
+.ph-key:focus-visible { outline: 2px dashed var(--ink); outline-offset: 1px; }
+.ph-key:disabled { cursor: default; }
+.ph-key.hit { box-shadow: inset 0 0 0 2.5px var(--ink); color: var(--ink); opacity: 1; }
+.ph-key.miss { color: var(--pencil); opacity: .55; text-decoration: line-through var(--red) 3px; }
+.ph-key:disabled:not(.hit):not(.miss) { opacity: .45; }
+.ph-misses { text-align: center; margin-top: 6px; }
+.ph-misses s { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.ph-set { max-width: 440px; margin: 0 auto; }
+.ph-set #secret { text-transform: uppercase; letter-spacing: .08em; }
+.sub { text-align: center; min-height: var(--l); }
+.call { margin-top: calc(var(--l) * .25); }
+
+.ph-demo { display: flex; align-items: center; gap: 14px; margin-top: calc(var(--l) * .5); }
+.ph-demo .gallows { width: 96px; height: auto; flex: none; }
+.ph-demo .ph-word { margin: 0; justify-content: flex-start; }
+.ph-demo .ph-word .ch { font-size: 24px; }
+
+@media (max-width: 520px) {
+  .ph-pad { grid-template-columns: repeat(7, 1fr); }
+  .ph-key { font-size: 23px; padding: 6px 0; }
+  .ph-word .ch { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .gallows .man .new { animation: none; stroke-dashoffset: 0; } }

@@ -1,7 +1,7 @@
 {
   "name": "Back Bench",
   "short_name": "Back Bench",
-  "description": "The games we played on the back bench: Hand Cricket, Dots and Boxes, Zero Kaata, Book Cricket, Badshah Wazir Chor Sipahi and Naam Jagah Janwar Cheez.",
+  "description": "The games we played on the back bench: Hand Cricket, Dots and Boxes, Zero Kaata, Book Cricket, Badshah Wazir Chor Sipahi, Naam Jagah Janwar Cheez and Phansi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

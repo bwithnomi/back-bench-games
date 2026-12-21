@@ -575,7 +575,7 @@ function renderHome() {
   const invite = urlRoom && !G.error ? urlRoom : "";
   const code = G.lastCode || urlRoom;
   $app.innerHTML = `
-    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 5</a><span>${todayLine()}</span></p>
+    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 6</a><span>${todayLine()}</span></p>
     <h1 class="bwcs-title">Badshah Wazir Chor Sipahi</h1>
     <div class="bwcs-demo" aria-hidden="true">${chitHtml(BAD)}${chitHtml(WAZ)}${chitHtml(-1)}${chitHtml(-1)}</div>
     <p class="lede">Four chits, four friends, and the Wazir has to catch the Chor. In India it's Raja Mantri Chor Sipahi.</p>
@@ -611,7 +611,7 @@ function renderHome() {
     </ol>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>, <a href="njjc.html">Naam Jagah Janwar Cheez</a>. <a class="contents" href="./">Contents</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>, <a href="njjc.html">Naam Jagah Janwar Cheez</a>, <a href="phansi.html">Phansi</a>. <a class="contents" href="./">Contents</a></p>`;
 }
 
 function seatList(names, me, waiting) {

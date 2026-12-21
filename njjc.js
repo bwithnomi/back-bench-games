@@ -669,7 +669,7 @@ function renderHome() {
   const code = G.lastCode || urlRoom;
   const demo = ["Bilal", "Bahawalpur", "Bakri", "Bottle"];
   $app.innerHTML = `
-    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 6</a><span>${todayLine()}</span></p>
+    <p class="dateline runline pencil"><a class="runhead" href="./">Back Bench, page 7</a><span>${todayLine()}</span></p>
     <h1 class="njjc-title">${TITLE}</h1>
     <div class="njjc-demo" aria-hidden="true"><span class="letter">B</span><ol>${demo.map((w, c) => `<li><span class="cat">${CATS[c]}:</span> ${w} <span class="pts">10</span></li>`).join("")}</ol></div>
     <p class="lede">One letter, four lines: a name, a place, an animal and a thing. Finish first and shout Stop!</p>
@@ -705,7 +705,7 @@ function renderHome() {
     </ol>
     </details>
     <p class="pencil sound-line">${muteHtml()}</p>
-    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>, <a href="badshah.html">Badshah Wazir Chor Sipahi</a>. <a class="contents" href="./">Contents</a></p>`;
+    <p class="other-game">Also on the back bench: <a href="cricket.html">Hand Cricket</a>, <a href="dots.html">Dots and Boxes</a>, <a href="zero.html">Zero Kaata</a>, <a href="book.html">Book Cricket</a>, <a href="badshah.html">Badshah Wazir Chor Sipahi</a>, <a href="phansi.html">Phansi</a>. <a class="contents" href="./">Contents</a></p>`;
 }
 
 function seatList(names, me, waiting) {
