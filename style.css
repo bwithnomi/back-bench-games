@@ -283,7 +283,7 @@ body.nudged main { animation: nudge .6s; }
 
 /* ---------- home extras ---------- */
 .dateline { text-align: right; font-size: 18px; margin-bottom: calc(var(--l) * -1); }
-.runline { display: flex; justify-content: space-between; gap: 12px; position: relative; z-index: 1; pointer-events: none; }
+.runline { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 0; position: relative; z-index: 1; pointer-events: none; }
 .runline a { pointer-events: auto; }
 .runhead { color: var(--pencil); text-decoration: underline var(--pencil); text-underline-offset: 4px; }
 .runhead:hover { color: var(--ink); background: var(--hi); }
